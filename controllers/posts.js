@@ -39,4 +39,46 @@ exports.createPost = async (req, res) => {
     console.error(err.message);
     res.status(500).json({ msg: 'Server Error' });
   }
+};
+
+/**
+ * Get all posts
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+exports.getPosts = async (req, res) => {
+  try {
+    const posts = await Post.find()
+      .sort({ createdAt: -1 }) // Sort by newest first
+      .populate('owner', 'displayName email');
+    
+    res.json(posts);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ msg: 'Server Error' });
+  }
+};
+
+/**
+ * Get a single post by ID
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+exports.getPost = async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id)
+      .populate('owner', 'displayName email');
+
+    if (!post) {
+      return res.status(404).json({ msg: 'Post not found' });
+    }
+
+    res.json(post);
+  } catch (err) {
+    console.error(err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: 'Post not found' });
+    }
+    res.status(500).json({ msg: 'Server Error' });
+  }
 }; 

@@ -5,7 +5,8 @@ const {
   createPost,
   getPosts,
   getPost,
-  updatePost
+  updatePost,
+  deletePost
 } = require('../controllers/posts');
 
 /**
@@ -35,5 +36,12 @@ router.get('/:id', getPost);
  * @access  Private
  */
 router.put('/:id', auth, updatePost);
+
+/**
+ * @route   DELETE /api/posts/:id
+ * @desc    Delete a post
+ * @access  Private
+ */
+router.delete('/:id', auth, deletePost);
 
 module.exports = router; 

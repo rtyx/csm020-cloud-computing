@@ -12,7 +12,7 @@ const commentSchema = new mongoose.Schema({
     ref: 'Post',
     required: true
   },
-  author: {
+  owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true

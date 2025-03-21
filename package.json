@@ -1,4 +1,9 @@
 {
+  "name": "csm020-cloud-computing-project",
+  "version": "1.0.0",
+  "description": "Cloud Computing Project",
+  "author": "Rafael Toledano Illán",
+
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"

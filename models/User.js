@@ -17,7 +17,6 @@ const userSchema = new mongoose.Schema({
   },
   firstName: String,
   lastName: String,
-  profileImage: String,
   createdAt: {
     type: Date,
     default: Date.now

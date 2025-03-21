@@ -1,7 +1,12 @@
 const express = require('express');
 const router = express.Router({ mergeParams: true }); // to access params from parent router
 const auth = require('../middleware/auth');
-const { createComment, getComments, getComment } = require('../controllers/comments');
+const {
+  createComment,
+  getComments,
+  getComment,
+  updateComment
+} = require('../controllers/comments');
 
 /**
  * @route   POST /api/posts/:postId/comments
@@ -23,5 +28,12 @@ router.get('/', getComments);
  * @access  Public
  */
 router.get('/:commentId', getComment);
+
+/**
+ * @route   PUT /api/posts/:postId/comments/:commentId
+ * @desc    Update a comment
+ * @access  Private
+ */
+router.put('/:commentId', auth, updateComment);
 
 module.exports = router; 

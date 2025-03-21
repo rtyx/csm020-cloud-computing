@@ -4,7 +4,8 @@ const auth = require('../middleware/auth');
 const {
   createPost,
   getPosts,
-  getPost
+  getPost,
+  updatePost
 } = require('../controllers/posts');
 
 /**
@@ -27,5 +28,12 @@ router.get('/', getPosts);
  * @access  Public
  */
 router.get('/:id', getPost);
+
+/**
+ * @route   PUT /api/posts/:id
+ * @desc    Update a post
+ * @access  Private
+ */
+router.put('/:id', auth, updatePost);
 
 module.exports = router; 

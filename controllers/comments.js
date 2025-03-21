@@ -159,4 +159,39 @@ exports.updateComment = async (req, res) => {
     }
     res.status(500).json({ msg: 'Server Error' });
   }
+};
+
+/**
+ * Delete a comment
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+exports.deleteComment = async (req, res) => {
+  try {
+    const comment = await Comment.findById(req.params.commentId);
+
+    if (!comment) {
+      return res.status(404).json({ msg: 'Comment not found' });
+    }
+
+    // Check if comment belongs to the specified post
+    if (comment.post.toString() !== req.params.postId) {
+      return res.status(404).json({ msg: 'Comment not found in this post' });
+    }
+
+    // Check ownership
+    if (comment.owner.toString() !== req.user.id) {
+      return res.status(403).json({ msg: 'Not authorized to delete this comment' });
+    }
+
+    await comment.deleteOne();
+
+    res.json({ msg: 'Comment deleted' });
+  } catch (err) {
+    console.error(err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: 'Comment not found' });
+    }
+    res.status(500).json({ msg: 'Server Error' });
+  }
 }; 

@@ -6,7 +6,8 @@ const {
   getPosts,
   getPost,
   updatePost,
-  deletePost
+  deletePost,
+  toggleLike
 } = require('../controllers/posts');
 
 /**
@@ -43,5 +44,12 @@ router.put('/:id', auth, updatePost);
  * @access  Private
  */
 router.delete('/:id', auth, deletePost);
+
+/**
+ * @route   POST /api/posts/:id/like
+ * @desc    Like or unlike a post
+ * @access  Private
+ */
+router.post('/:id/like', auth, toggleLike);
 
 module.exports = router; 

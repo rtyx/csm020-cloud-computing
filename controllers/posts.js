@@ -9,19 +9,6 @@ exports.createPost = async (req, res) => {
   try {
     const { title, description } = req.body;
 
-    // Input validation
-    if (!title || !description) {
-      return res.status(400).json({ msg: 'Please provide both title and description' });
-    }
-
-    if (title.length > 100) {
-      return res.status(400).json({ msg: 'Title cannot exceed 100 characters' });
-    }
-
-    if (description.length > 1000) {
-      return res.status(400).json({ msg: 'Description cannot exceed 1000 characters' });
-    }
-
     // Create new post
     const post = new Post({
       title,
@@ -103,15 +90,6 @@ exports.updatePost = async (req, res) => {
     // Check ownership
     if (post.owner.toString() !== req.user.id) {
       return res.status(403).json({ msg: 'Not authorized to update this post' });
-    }
-
-    // Validate input
-    if (title && title.length > 100) {
-      return res.status(400).json({ msg: 'Title cannot exceed 100 characters' });
-    }
-
-    if (description && description.length > 1000) {
-      return res.status(400).json({ msg: 'Description cannot exceed 1000 characters' });
     }
 
     // Update fields if provided

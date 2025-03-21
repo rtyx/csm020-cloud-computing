@@ -49,8 +49,9 @@ exports.createPost = async (req, res) => {
 exports.getPosts = async (req, res) => {
   try {
     const posts = await Post.find()
-      .sort({ createdAt: -1 }) // Sort by newest first
-      .populate('owner', 'displayName email');
+      .sort({ likesCount: -1, createdAt: -1 })
+      .populate('owner', 'displayName email')
+      .populate('likes', 'displayName email');
     
     res.json(posts);
   } catch (err) {
@@ -151,6 +152,55 @@ exports.deletePost = async (req, res) => {
     await post.deleteOne();
 
     res.json({ msg: 'Post deleted' });
+  } catch (err) {
+    console.error(err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: 'Post not found' });
+    }
+    res.status(500).json({ msg: 'Server Error' });
+  }
+};
+
+/**
+ * Toggle like on a post
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+exports.toggleLike = async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id);
+
+    if (!post) {
+      return res.status(404).json({ msg: 'Post not found' });
+    }
+
+    // Check if user is the post owner
+    if (post.owner.toString() === req.user.id) {
+      return res.status(400).json({ msg: 'You cannot like your own post' });
+    }
+
+    // Check if user has already liked the post
+    const likeIndex = post.likes.findIndex(
+      like => like.toString() === req.user.id
+    );
+
+    if (likeIndex > -1) {
+      // User has already liked the post, so unlike it
+      post.likes.splice(likeIndex, 1);
+      post.likesCount = post.likes.length;
+    } else {
+      // Add like
+      post.likes.push(req.user.id);
+      post.likesCount = post.likes.length;
+    }
+
+    await post.save();
+
+    // Populate owner details and return updated post
+    await post.populate('owner', 'displayName email');
+    await post.populate('likes', 'displayName email');
+
+    res.json(post);
   } catch (err) {
     console.error(err.message);
     if (err.kind === 'ObjectId') {

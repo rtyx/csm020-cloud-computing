@@ -35,6 +35,7 @@ app.get('/', (req, res) => res.send('MiniWall API is running!'));
 
 // Routes
 app.use('/auth', require('./routes/auth'));
+app.use('/api/posts', require('./routes/posts'));
 
 const PORT = process.env.PORT;
 app.listen(PORT, () => console.log(`MiniWall up on port ${PORT}`));

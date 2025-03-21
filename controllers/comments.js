@@ -40,8 +40,8 @@ exports.createComment = async (req, res) => {
 
     await comment.save();
 
-    // Populate owner details
-    await comment.populate('owner', 'displayName email');
+    // Populate author details
+    await comment.populate('author', 'displayName email');
 
     res.status(201).json(comment);
   } catch (err) {

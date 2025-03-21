@@ -35,13 +35,13 @@ exports.createComment = async (req, res) => {
     const comment = new Comment({
       content,
       post: postId,
-      author: req.user.id
+      owner: req.user.id
     });
 
     await comment.save();
 
-    // Populate author details
-    await comment.populate('author', 'displayName email');
+    // Populate owner details
+    await comment.populate('owner', 'displayName email');
 
     res.status(201).json(comment);
   } catch (err) {
@@ -71,7 +71,7 @@ exports.getComments = async (req, res) => {
     // Get comments for the post
     const comments = await Comment.find({ post: postId })
       .sort({ createdAt: -1 }) // Newest first
-      .populate('author', 'displayName email');
+      .populate('owner', 'displayName email');
 
     res.json(comments);
   } catch (err) {
@@ -91,7 +91,7 @@ exports.getComments = async (req, res) => {
 exports.getComment = async (req, res) => {
   try {
     const comment = await Comment.findById(req.params.commentId)
-      .populate('author', 'displayName email');
+      .populate('owner', 'displayName email');
 
     if (!comment) {
       return res.status(404).json({ msg: 'Comment not found' });
@@ -101,6 +101,55 @@ exports.getComment = async (req, res) => {
     if (comment.post.toString() !== req.params.postId) {
       return res.status(404).json({ msg: 'Comment not found in this post' });
     }
+
+    res.json(comment);
+  } catch (err) {
+    console.error(err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: 'Comment not found' });
+    }
+    res.status(500).json({ msg: 'Server Error' });
+  }
+};
+
+/**
+ * Update a comment
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+exports.updateComment = async (req, res) => {
+  try {
+    const { content } = req.body;
+    
+    // Input validation
+    if (!content) {
+      return res.status(400).json({ msg: 'Please provide comment content' });
+    }
+
+    if (content.length > 500) {
+      return res.status(400).json({ msg: 'Comment cannot exceed 500 characters' });
+    }
+
+    const comment = await Comment.findById(req.params.commentId);
+
+    if (!comment) {
+      return res.status(404).json({ msg: 'Comment not found' });
+    }
+
+    // Check if comment belongs to the specified post
+    if (comment.post.toString() !== req.params.postId) {
+      return res.status(404).json({ msg: 'Comment not found in this post' });
+    }
+
+    // Check ownership
+    if (comment.owner.toString() !== req.user.id) {
+      return res.status(403).json({ msg: 'Not authorized to update this comment' });
+    }
+
+    // Update comment
+    comment.content = content;
+    await comment.save();
+    await comment.populate('owner', 'displayName email');
 
     res.json(comment);
   } catch (err) {

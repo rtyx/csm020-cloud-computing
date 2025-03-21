@@ -81,4 +81,51 @@ exports.getPost = async (req, res) => {
     }
     res.status(500).json({ msg: 'Server Error' });
   }
+};
+
+/**
+ * Update a post
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+exports.updatePost = async (req, res) => {
+  try {
+    const { title, description } = req.body;
+    
+    // Find post
+    const post = await Post.findById(req.params.id);
+
+    if (!post) {
+      return res.status(404).json({ msg: 'Post not found' });
+    }
+
+    // Check ownership
+    if (post.owner.toString() !== req.user.id) {
+      return res.status(403).json({ msg: 'Not authorized to update this post' });
+    }
+
+    // Validate input
+    if (title && title.length > 100) {
+      return res.status(400).json({ msg: 'Title cannot exceed 100 characters' });
+    }
+
+    if (description && description.length > 1000) {
+      return res.status(400).json({ msg: 'Description cannot exceed 1000 characters' });
+    }
+
+    // Update fields if provided
+    if (title) post.title = title;
+    if (description) post.description = description;
+
+    await post.save();
+    await post.populate('owner', 'displayName email');
+
+    res.json(post);
+  } catch (err) {
+    console.error(err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: 'Post not found' });
+    }
+    res.status(500).json({ msg: 'Server Error' });
+  }
 }; 

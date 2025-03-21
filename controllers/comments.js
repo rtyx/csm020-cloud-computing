@@ -51,4 +51,63 @@ exports.createComment = async (req, res) => {
     }
     res.status(500).json({ msg: 'Server Error' });
   }
+};
+
+/**
+ * Get all comments for a post
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+exports.getComments = async (req, res) => {
+  try {
+    const postId = req.params.postId;
+
+    // Check if post exists
+    const post = await Post.findById(postId);
+    if (!post) {
+      return res.status(404).json({ msg: 'Post not found' });
+    }
+
+    // Get comments for the post
+    const comments = await Comment.find({ post: postId })
+      .sort({ createdAt: -1 }) // Newest first
+      .populate('author', 'displayName email');
+
+    res.json(comments);
+  } catch (err) {
+    console.error(err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: 'Post not found' });
+    }
+    res.status(500).json({ msg: 'Server Error' });
+  }
+};
+
+/**
+ * Get a single comment
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+exports.getComment = async (req, res) => {
+  try {
+    const comment = await Comment.findById(req.params.commentId)
+      .populate('author', 'displayName email');
+
+    if (!comment) {
+      return res.status(404).json({ msg: 'Comment not found' });
+    }
+
+    // Check if comment belongs to the specified post
+    if (comment.post.toString() !== req.params.postId) {
+      return res.status(404).json({ msg: 'Comment not found in this post' });
+    }
+
+    res.json(comment);
+  } catch (err) {
+    console.error(err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: 'Comment not found' });
+    }
+    res.status(500).json({ msg: 'Server Error' });
+  }
 }; 

@@ -5,7 +5,8 @@ const {
   createComment,
   getComments,
   getComment,
-  updateComment
+  updateComment,
+  deleteComment
 } = require('../controllers/comments');
 
 /**
@@ -35,5 +36,12 @@ router.get('/:commentId', getComment);
  * @access  Private
  */
 router.put('/:commentId', auth, updateComment);
+
+/**
+ * @route   DELETE /api/posts/:postId/comments/:commentId
+ * @desc    Delete a comment
+ * @access  Private
+ */
+router.delete('/:commentId', auth, deleteComment);
 
 module.exports = router; 

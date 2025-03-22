@@ -1,19 +1,20 @@
-const express = require('express');
-const router = express.Router();
-const auth = require('../middleware/auth');
-const {
+import express from 'express';
+import auth from '../middleware/auth.js';
+import {
     createPost,
     getPosts,
     getPost,
     updatePost,
     deletePost,
     toggleLike,
-} = require('../controllers/posts');
-const {
+} from '../controllers/posts.js';
+import {
     validatePost,
     validatePostId,
     handleValidationErrors,
-} = require('../middleware/validators/postValidators');
+} from '../middleware/validators/postValidators.js';
+
+const router = express.Router();
 
 /**
  * @route   POST /api/posts
@@ -70,4 +71,4 @@ router.post(
     toggleLike
 );
 
-module.exports = router;
+export default router;

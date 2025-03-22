@@ -1,13 +1,13 @@
-const Comment = require('../models/Comment');
-const Post = require('../models/Post');
-const logger = require('../utils/logger');
+import Comment from '../models/Comment.js';
+import Post from '../models/Post.js';
+import logger from '../utils/logger.js';
 
 /**
  * Create a new comment on a post
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.createComment = async (req, res) => {
+export const createComment = async (req, res) => {
     try {
         const { content } = req.body;
         const postId = req.params.postId;
@@ -52,7 +52,7 @@ exports.createComment = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.getComments = async (req, res) => {
+export const getComments = async (req, res) => {
     try {
         const postId = req.params.postId;
 
@@ -82,7 +82,7 @@ exports.getComments = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.getComment = async (req, res) => {
+export const getComment = async (req, res) => {
     try {
         const comment = await Comment.findById(req.params.commentId).populate(
             'owner',
@@ -115,7 +115,7 @@ exports.getComment = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.updateComment = async (req, res) => {
+export const updateComment = async (req, res) => {
     try {
         const { content } = req.body;
 
@@ -159,7 +159,7 @@ exports.updateComment = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.deleteComment = async (req, res) => {
+export const deleteComment = async (req, res) => {
     try {
         const comment = await Comment.findById(req.params.commentId);
 

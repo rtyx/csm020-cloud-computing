@@ -1,4 +1,4 @@
-module.exports = {
+export default {
     testEnvironment: 'node',
     testMatch: ['**/__tests__/**/*.js', '**/?(*.)+(spec|test).js'],
     setupFilesAfterEnv: ['./tests/setup.js'],
@@ -6,5 +6,8 @@ module.exports = {
     forceExit: true,
     clearMocks: true,
     resetMocks: true,
-    restoreMocks: true,
+    transform: {
+        '^.+\\.js$': 'babel-jest',
+    },
+    extensionsToTreatAsEsm: ['.js'],
 };

@@ -45,7 +45,7 @@ export async function authenticateUser(app, userData) {
 /**
  * Mock Google OAuth error response
  */
-function mockGoogleOAuthError() {
+export function mockGoogleOAuthError() {
     nock('https://www.googleapis.com').post('/oauth2/v4/token').reply(400, {
         error: 'invalid_grant',
         error_description: 'Invalid authorization code',

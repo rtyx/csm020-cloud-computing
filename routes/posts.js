@@ -6,7 +6,7 @@ import {
     getPost,
     updatePost,
     deletePost,
-    toggleLike,
+    likePost,
 } from '../controllers/posts.js';
 import {
     validatePost,
@@ -68,7 +68,7 @@ router.post(
     auth,
     validatePostId,
     handleValidationErrors,
-    toggleLike
+    likePost
 );
 
 export default router;

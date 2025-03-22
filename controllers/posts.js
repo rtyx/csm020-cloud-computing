@@ -1,12 +1,12 @@
-const Post = require('../models/Post');
-const logger = require('../utils/logger');
+import Post from '../models/Post.js';
+import logger from '../utils/logger.js';
 
 /**
  * Create a new post
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.createPost = async (req, res) => {
+export const createPost = async (req, res) => {
     try {
         const { title, description } = req.body;
 
@@ -34,7 +34,7 @@ exports.createPost = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.getPosts = async (req, res) => {
+export const getPosts = async (req, res) => {
     try {
         const posts = await Post.find()
             .sort({ likesCount: -1, createdAt: -1 })
@@ -53,7 +53,7 @@ exports.getPosts = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.getPost = async (req, res) => {
+export const getPost = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id).populate(
             'owner',
@@ -79,7 +79,7 @@ exports.getPost = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.updatePost = async (req, res) => {
+export const updatePost = async (req, res) => {
     try {
         const { title, description } = req.body;
 
@@ -119,7 +119,7 @@ exports.updatePost = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.deletePost = async (req, res) => {
+export const deletePost = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id);
 
@@ -151,7 +151,7 @@ exports.deletePost = async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-exports.toggleLike = async (req, res) => {
+export const likePost = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id);
 

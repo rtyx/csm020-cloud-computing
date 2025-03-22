@@ -1,9 +1,14 @@
-const express = require('express');
-const cors = require('cors');
-const passport = require('passport');
-const session = require('express-session');
-const connectDB = require('./config/db');
-const logger = require('./utils/logger');
+import express from 'express';
+import cors from 'cors';
+import passport from 'passport';
+import session from 'express-session';
+import connectDB from './config/db.js';
+import logger from './utils/logger.js';
+import { configurePassport } from './config/passport.js';
+import authRoutes from './routes/auth.js';
+import postsRoutes from './routes/posts.js';
+import healthRoutes from './routes/health.js';
+import commentsRoutes from './routes/comments.js';
 
 const app = express();
 
@@ -11,7 +16,7 @@ const app = express();
 connectDB();
 
 // Initialize passport config
-require('./config/passport')(passport);
+configurePassport(passport);
 
 // Middleware
 app.use(cors());
@@ -32,21 +37,17 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // Routes
-const authRoutes = require('./routes/auth');
-const postsRoutes = require('./routes/posts');
-const healthRoutes = require('./routes/health');
-
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', postsRoutes);
 app.use('/api/health', healthRoutes);
 
 // Comments routes (nested under posts)
-app.use('/api/posts/:postId/comments', require('./routes/comments'));
+app.use('/api/posts/:postId/comments', commentsRoutes);
 
 // Error handling middleware
 app.use((err, req, res) => {
-    logger.error('Auth error:', err);
+    logger.error(err.stack);
     res.status(500).json({ message: 'Server error' });
 });
 
-module.exports = app;
+export default app;

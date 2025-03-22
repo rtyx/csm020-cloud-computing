@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const logger = require('../utils/logger');
 
 const connectDB = async () => {
     try {
@@ -14,9 +15,9 @@ const connectDB = async () => {
             useUnifiedTopology: true,
         });
 
-        console.log('MongoDB Connected...');
+        logger.info('MongoDB Connected...');
     } catch (err) {
-        console.error('MongoDB connection error:', err);
+        logger.error('MongoDB connection error:', err);
         process.exit(1);
     }
 };

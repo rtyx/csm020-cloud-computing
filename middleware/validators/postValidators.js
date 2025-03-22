@@ -1,15 +1,15 @@
-const { body, param, validationResult } = require('express-validator');
-const mongoose = require('mongoose');
+import { body, param, validationResult } from 'express-validator';
+import mongoose from 'mongoose';
 
 // Validation for post ID parameter
-exports.validatePostId = [
+export const validatePostId = [
     param('id')
         .custom((value) => mongoose.Types.ObjectId.isValid(value))
         .withMessage('Invalid post ID format'),
 ];
 
 // Validation rules for creating/updating a post
-exports.validatePost = [
+export const validatePost = [
     body('title')
         .trim()
         .notEmpty()
@@ -26,7 +26,7 @@ exports.validatePost = [
 ];
 
 // Validation middleware to handle validation errors
-exports.handleValidationErrors = (req, res, next) => {
+export const handleValidationErrors = (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
         return res.status(400).json({

@@ -1,15 +1,12 @@
-module.exports = [
+export default [
     {
         files: ['**/*.js'],
         ignores: ['node_modules/**', 'dist/**', 'build/**'],
         languageOptions: {
             ecmaVersion: 2022,
-            sourceType: 'commonjs',
+            sourceType: 'module',
             globals: {
                 // Node.js globals
-                require: 'readonly',
-                module: 'readonly',
-                exports: 'readonly',
                 process: 'readonly',
                 console: 'readonly',
                 // Jest globals

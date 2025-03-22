@@ -1,5 +1,6 @@
 const request = require('supertest');
 const nock = require('nock');
+const logger = require('../../utils/logger');
 
 /**
  * Mock Google OAuth endpoints and authenticate a user
@@ -36,7 +37,7 @@ async function authenticateUser(app, userData) {
 
         return response.body.token;
     } catch (err) {
-        console.error(`Error authenticating ${userData.displayName}:`, err);
+        logger.error(`Error authenticating ${userData.displayName}:`, err);
         throw err;
     }
 }

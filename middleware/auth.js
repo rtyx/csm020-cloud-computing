@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const logger = require('../utils/logger');
 
 module.exports = async (req, res, next) => {
     try {
@@ -17,11 +18,11 @@ module.exports = async (req, res, next) => {
             token,
             process.env.JWT_SECRET || 'test-secret'
         );
-        console.log('Decoded token:', decoded);
+        logger.debug('Decoded token:', decoded);
 
         // Find user by email instead of id
         const user = await User.findOne({ email: decoded.user.email });
-        console.log('Found user:', user);
+        logger.debug('Found user:', user);
 
         if (!user) {
             return res.status(401).json({ msg: 'Token is not valid' });
@@ -30,7 +31,7 @@ module.exports = async (req, res, next) => {
         req.user = user;
         next();
     } catch (err) {
-        console.error('Auth middleware error:', err);
+        logger.error('Auth middleware error:', err);
         res.status(401).json({ msg: 'Token is not valid' });
     }
 };

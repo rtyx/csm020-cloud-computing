@@ -2,17 +2,17 @@ const express = require('express');
 const router = express.Router({ mergeParams: true }); // to access params from parent router
 const auth = require('../middleware/auth');
 const {
-  createComment,
-  getComments,
-  getComment,
-  updateComment,
-  deleteComment
+    createComment,
+    getComments,
+    getComment,
+    updateComment,
+    deleteComment,
 } = require('../controllers/comments');
 const {
-  validateComment,
-  validateCommentId,
-  validatePostId,
-  handleValidationErrors
+    validateComment,
+    validateCommentId,
+    validatePostId,
+    handleValidationErrors,
 } = require('../middleware/validators/commentValidators');
 
 /**
@@ -20,7 +20,14 @@ const {
  * @desc    Create a comment on a post
  * @access  Private
  */
-router.post('/', auth, validatePostId, validateComment, handleValidationErrors, createComment);
+router.post(
+    '/',
+    auth,
+    validatePostId,
+    validateComment,
+    handleValidationErrors,
+    createComment
+);
 
 /**
  * @route   GET /api/posts/:postId/comments
@@ -34,20 +41,41 @@ router.get('/', validatePostId, handleValidationErrors, getComments);
  * @desc    Get a single comment
  * @access  Public
  */
-router.get('/:commentId', validatePostId, validateCommentId, handleValidationErrors, getComment);
+router.get(
+    '/:commentId',
+    validatePostId,
+    validateCommentId,
+    handleValidationErrors,
+    getComment
+);
 
 /**
  * @route   PUT /api/posts/:postId/comments/:commentId
  * @desc    Update a comment
  * @access  Private
  */
-router.put('/:commentId', auth, validatePostId, validateCommentId, validateComment, handleValidationErrors, updateComment);
+router.put(
+    '/:commentId',
+    auth,
+    validatePostId,
+    validateCommentId,
+    validateComment,
+    handleValidationErrors,
+    updateComment
+);
 
 /**
  * @route   DELETE /api/posts/:postId/comments/:commentId
  * @desc    Delete a comment
  * @access  Private
  */
-router.delete('/:commentId', auth, validatePostId, validateCommentId, handleValidationErrors, deleteComment);
+router.delete(
+    '/:commentId',
+    auth,
+    validatePostId,
+    validateCommentId,
+    handleValidationErrors,
+    deleteComment
+);
 
-module.exports = router; 
+module.exports = router;

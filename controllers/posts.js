@@ -6,26 +6,26 @@ const Post = require('../models/Post');
  * @param {Object} res - Express response object
  */
 exports.createPost = async (req, res) => {
-  try {
-    const { title, description } = req.body;
+    try {
+        const { title, description } = req.body;
 
-    // Create new post
-    const post = new Post({
-      title,
-      description,
-      owner: req.user.id
-    });
+        // Create new post
+        const post = new Post({
+            title,
+            description,
+            owner: req.user.id,
+        });
 
-    await post.save();
+        await post.save();
 
-    // Populate owner details
-    await post.populate('owner', 'displayName email');
+        // Populate owner details
+        await post.populate('owner', 'displayName email');
 
-    res.status(201).json(post);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({ msg: 'Server Error' });
-  }
+        res.status(201).json(post);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ msg: 'Server Error' });
+    }
 };
 
 /**
@@ -34,17 +34,17 @@ exports.createPost = async (req, res) => {
  * @param {Object} res - Express response object
  */
 exports.getPosts = async (req, res) => {
-  try {
-    const posts = await Post.find()
-      .sort({ likesCount: -1, createdAt: -1 })
-      .populate('owner', 'displayName email')
-      .populate('likes', 'displayName email');
-    
-    res.json(posts);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).json({ msg: 'Server Error' });
-  }
+    try {
+        const posts = await Post.find()
+            .sort({ likesCount: -1, createdAt: -1 })
+            .populate('owner', 'displayName email')
+            .populate('likes', 'displayName email');
+
+        res.json(posts);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ msg: 'Server Error' });
+    }
 };
 
 /**
@@ -53,22 +53,24 @@ exports.getPosts = async (req, res) => {
  * @param {Object} res - Express response object
  */
 exports.getPost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id)
-      .populate('owner', 'displayName email');
+    try {
+        const post = await Post.findById(req.params.id).populate(
+            'owner',
+            'displayName email'
+        );
 
-    if (!post) {
-      return res.status(404).json({ msg: 'Post not found' });
-    }
+        if (!post) {
+            return res.status(404).json({ msg: 'Post not found' });
+        }
 
-    res.json(post);
-  } catch (err) {
-    console.error(err.message);
-    if (err.kind === 'ObjectId') {
-      return res.status(404).json({ msg: 'Post not found' });
+        res.json(post);
+    } catch (err) {
+        console.error(err.message);
+        if (err.kind === 'ObjectId') {
+            return res.status(404).json({ msg: 'Post not found' });
+        }
+        res.status(500).json({ msg: 'Server Error' });
     }
-    res.status(500).json({ msg: 'Server Error' });
-  }
 };
 
 /**
@@ -77,36 +79,38 @@ exports.getPost = async (req, res) => {
  * @param {Object} res - Express response object
  */
 exports.updatePost = async (req, res) => {
-  try {
-    const { title, description } = req.body;
-    
-    // Find post
-    const post = await Post.findById(req.params.id);
+    try {
+        const { title, description } = req.body;
 
-    if (!post) {
-      return res.status(404).json({ msg: 'Post not found' });
+        // Find post
+        const post = await Post.findById(req.params.id);
+
+        if (!post) {
+            return res.status(404).json({ msg: 'Post not found' });
+        }
+
+        // Check ownership
+        if (post.owner.toString() !== req.user.id) {
+            return res
+                .status(403)
+                .json({ msg: 'Not authorized to update this post' });
+        }
+
+        // Update fields if provided
+        if (title) post.title = title;
+        if (description) post.description = description;
+
+        await post.save();
+        await post.populate('owner', 'displayName email');
+
+        res.json(post);
+    } catch (err) {
+        console.error(err.message);
+        if (err.kind === 'ObjectId') {
+            return res.status(404).json({ msg: 'Post not found' });
+        }
+        res.status(500).json({ msg: 'Server Error' });
     }
-
-    // Check ownership
-    if (post.owner.toString() !== req.user.id) {
-      return res.status(403).json({ msg: 'Not authorized to update this post' });
-    }
-
-    // Update fields if provided
-    if (title) post.title = title;
-    if (description) post.description = description;
-
-    await post.save();
-    await post.populate('owner', 'displayName email');
-
-    res.json(post);
-  } catch (err) {
-    console.error(err.message);
-    if (err.kind === 'ObjectId') {
-      return res.status(404).json({ msg: 'Post not found' });
-    }
-    res.status(500).json({ msg: 'Server Error' });
-  }
 };
 
 /**
@@ -115,28 +119,30 @@ exports.updatePost = async (req, res) => {
  * @param {Object} res - Express response object
  */
 exports.deletePost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
+    try {
+        const post = await Post.findById(req.params.id);
 
-    if (!post) {
-      return res.status(404).json({ msg: 'Post not found' });
+        if (!post) {
+            return res.status(404).json({ msg: 'Post not found' });
+        }
+
+        // Check ownership
+        if (post.owner.toString() !== req.user.id) {
+            return res
+                .status(403)
+                .json({ msg: 'Not authorized to delete this post' });
+        }
+
+        await post.deleteOne();
+
+        res.json({ msg: 'Post deleted' });
+    } catch (err) {
+        console.error(err.message);
+        if (err.kind === 'ObjectId') {
+            return res.status(404).json({ msg: 'Post not found' });
+        }
+        res.status(500).json({ msg: 'Server Error' });
     }
-
-    // Check ownership
-    if (post.owner.toString() !== req.user.id) {
-      return res.status(403).json({ msg: 'Not authorized to delete this post' });
-    }
-
-    await post.deleteOne();
-
-    res.json({ msg: 'Post deleted' });
-  } catch (err) {
-    console.error(err.message);
-    if (err.kind === 'ObjectId') {
-      return res.status(404).json({ msg: 'Post not found' });
-    }
-    res.status(500).json({ msg: 'Server Error' });
-  }
 };
 
 /**
@@ -145,45 +151,47 @@ exports.deletePost = async (req, res) => {
  * @param {Object} res - Express response object
  */
 exports.toggleLike = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
+    try {
+        const post = await Post.findById(req.params.id);
 
-    if (!post) {
-      return res.status(404).json({ msg: 'Post not found' });
+        if (!post) {
+            return res.status(404).json({ msg: 'Post not found' });
+        }
+
+        // Check if user is the post owner
+        if (post.owner.toString() === req.user.id) {
+            return res
+                .status(400)
+                .json({ msg: 'You cannot like your own post' });
+        }
+
+        // Check if user has already liked the post
+        const likeIndex = post.likes.findIndex(
+            (like) => like.toString() === req.user.id
+        );
+
+        if (likeIndex > -1) {
+            // User has already liked the post, so unlike it
+            post.likes.splice(likeIndex, 1);
+            post.likesCount = post.likes.length;
+        } else {
+            // Add like
+            post.likes.push(req.user.id);
+            post.likesCount = post.likes.length;
+        }
+
+        await post.save();
+
+        // Populate owner details and return updated post
+        await post.populate('owner', 'displayName email');
+        await post.populate('likes', 'displayName email');
+
+        res.json(post);
+    } catch (err) {
+        console.error(err.message);
+        if (err.kind === 'ObjectId') {
+            return res.status(404).json({ msg: 'Post not found' });
+        }
+        res.status(500).json({ msg: 'Server Error' });
     }
-
-    // Check if user is the post owner
-    if (post.owner.toString() === req.user.id) {
-      return res.status(400).json({ msg: 'You cannot like your own post' });
-    }
-
-    // Check if user has already liked the post
-    const likeIndex = post.likes.findIndex(
-      like => like.toString() === req.user.id
-    );
-
-    if (likeIndex > -1) {
-      // User has already liked the post, so unlike it
-      post.likes.splice(likeIndex, 1);
-      post.likesCount = post.likes.length;
-    } else {
-      // Add like
-      post.likes.push(req.user.id);
-      post.likesCount = post.likes.length;
-    }
-
-    await post.save();
-
-    // Populate owner details and return updated post
-    await post.populate('owner', 'displayName email');
-    await post.populate('likes', 'displayName email');
-
-    res.json(post);
-  } catch (err) {
-    console.error(err.message);
-    if (err.kind === 'ObjectId') {
-      return res.status(404).json({ msg: 'Post not found' });
-    }
-    res.status(500).json({ msg: 'Server Error' });
-  }
-}; 
+};

@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+    app:
+        build: .
+        ports:
+            - '3000:3000'
+        environment:
+            - NODE_ENV=${NODE_ENV:-production}
+            - MONGODB_URI=mongodb://mongodb:27017/miniwall
+            - JWT_SECRET=${JWT_SECRET:-your-production-secret}
+            - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+            - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+        volumes:
+            - .:/usr/src/app
+            - /usr/src/app/node_modules
+        depends_on:
+            - mongodb
+        restart: unless-stopped
+
+    mongodb:
+        image: mongo:6
+        ports:
+            - '27017:27017'
+        volumes:
+            - mongodb_data:/data/db
+        restart: unless-stopped
+
+volumes:
+    mongodb_data:

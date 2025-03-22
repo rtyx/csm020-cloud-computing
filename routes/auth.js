@@ -1,9 +1,10 @@
-const express = require('express');
-const passport = require('passport');
-const jwt = require('jsonwebtoken');
-const logger = require('../utils/logger');
+import express from 'express';
+import passport from 'passport';
+import jwt from 'jsonwebtoken';
+import logger from '../utils/logger.js';
+import auth from '../middleware/auth.js';
+
 const router = express.Router();
-const auth = require('../middleware/auth');
 
 /**
  * @route   GET /api/auth/google
@@ -73,4 +74,4 @@ router.use((err, req, res) => {
     res.status(401).json({ msg: 'Authentication failed' });
 });
 
-module.exports = router;
+export default router;

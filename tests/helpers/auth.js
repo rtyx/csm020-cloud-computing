@@ -1,6 +1,6 @@
-const request = require('supertest');
-const nock = require('nock');
-const logger = require('../../utils/logger');
+import request from 'supertest';
+import nock from 'nock';
+import logger from '../../utils/logger.js';
 
 /**
  * Mock Google OAuth endpoints and authenticate a user
@@ -8,7 +8,7 @@ const logger = require('../../utils/logger');
  * @param {object} userData - User data for authentication
  * @returns {Promise<string>} JWT token
  */
-async function authenticateUser(app, userData) {
+export async function authenticateUser(app, userData) {
     try {
         const accessToken = `mock_access_token_${userData.googleId}`;
 
@@ -58,7 +58,7 @@ function mockGoogleOAuthError() {
  * @param {string} token - JWT token
  * @returns {object} Supertest request object with auth header
  */
-function authRequest(app, token) {
+export function authRequest(app, token) {
     const agent = request(app);
     return {
         get: (url) => agent.get(url).set('Authorization', `Bearer ${token}`),
@@ -68,9 +68,3 @@ function authRequest(app, token) {
             agent.delete(url).set('Authorization', `Bearer ${token}`),
     };
 }
-
-module.exports = {
-    authenticateUser,
-    mockGoogleOAuthError,
-    authRequest,
-};

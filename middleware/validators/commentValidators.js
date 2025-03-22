@@ -1,22 +1,22 @@
-const { body, param, validationResult } = require('express-validator');
-const mongoose = require('mongoose');
+import { body, param, validationResult } from 'express-validator';
+import mongoose from 'mongoose';
 
 // Validation for comment ID parameter
-exports.validateCommentId = [
+export const validateCommentId = [
     param('id')
         .custom((value) => mongoose.Types.ObjectId.isValid(value))
         .withMessage('Invalid comment ID format'),
 ];
 
 // Validation for post ID parameter in comment routes
-exports.validatePostId = [
+export const validatePostId = [
     param('postId')
         .custom((value) => mongoose.Types.ObjectId.isValid(value))
         .withMessage('Invalid post ID format'),
 ];
 
 // Validation rules for creating/updating a comment
-exports.validateComment = [
+export const validateComment = [
     body('content')
         .trim()
         .notEmpty()
@@ -26,7 +26,7 @@ exports.validateComment = [
 ];
 
 // Validation middleware to handle validation errors
-exports.handleValidationErrors = (req, res, next) => {
+export const handleValidationErrors = (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
         return res.status(400).json({

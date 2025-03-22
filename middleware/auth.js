@@ -1,8 +1,8 @@
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
-const logger = require('../utils/logger');
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
+import logger from '../utils/logger.js';
 
-module.exports = async (req, res, next) => {
+const auth = async (req, res, next) => {
     try {
         // Get token from header
         const token = req.header('Authorization')?.replace('Bearer ', '');
@@ -35,3 +35,5 @@ module.exports = async (req, res, next) => {
         res.status(401).json({ msg: 'Token is not valid' });
     }
 };
+
+export default auth;

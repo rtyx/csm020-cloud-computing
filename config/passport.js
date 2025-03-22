@@ -1,8 +1,8 @@
-const User = require('../models/User');
-const logger = require('../utils/logger');
-const GoogleStrategy = require('passport-google-oauth20').Strategy;
+import User from '../models/User.js';
+import logger from '../utils/logger.js';
+import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 
-module.exports = function (passport) {
+export function configurePassport(passport) {
     passport.use(
         new GoogleStrategy(
             {
@@ -45,4 +45,4 @@ module.exports = function (passport) {
             done(err, null);
         }
     });
-};
+}

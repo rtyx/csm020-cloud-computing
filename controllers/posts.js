@@ -1,4 +1,5 @@
 const Post = require('../models/Post');
+const logger = require('../utils/logger');
 
 /**
  * Create a new post
@@ -23,7 +24,7 @@ exports.createPost = async (req, res) => {
 
         res.status(201).json(post);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         res.status(500).json({ msg: 'Server Error' });
     }
 };
@@ -42,7 +43,7 @@ exports.getPosts = async (req, res) => {
 
         res.json(posts);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         res.status(500).json({ msg: 'Server Error' });
     }
 };
@@ -65,7 +66,7 @@ exports.getPost = async (req, res) => {
 
         res.json(post);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Post not found' });
         }
@@ -105,7 +106,7 @@ exports.updatePost = async (req, res) => {
 
         res.json(post);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Post not found' });
         }
@@ -137,7 +138,7 @@ exports.deletePost = async (req, res) => {
 
         res.json({ msg: 'Post deleted' });
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Post not found' });
         }
@@ -188,7 +189,7 @@ exports.toggleLike = async (req, res) => {
 
         res.json(post);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Post not found' });
         }

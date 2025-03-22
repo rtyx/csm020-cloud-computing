@@ -1,9 +1,9 @@
 const express = require('express');
 const passport = require('passport');
 const jwt = require('jsonwebtoken');
+const logger = require('../utils/logger');
 const router = express.Router();
 const auth = require('../middleware/auth');
-const User = require('../models/User');
 
 /**
  * @route   GET /api/auth/google
@@ -18,21 +18,21 @@ router.get(
  * @route   GET /api/auth/google/callback
  * @desc    Google auth callback
  */
-router.get(
-    '/google/callback',
-    passport.authenticate('google', {
-        failureRedirect: '/login',
-        session: false,
-    }),
-    (req, res) => {
+router.get('/google/callback', (req, res, next) => {
+    passport.authenticate('google', { session: false }, (err, user) => {
+        if (err || !user) {
+            logger.error('Google authentication error:', err);
+            return res.status(401).json({ msg: 'Authentication failed' });
+        }
+
         try {
             // Generate JWT token
             const token = jwt.sign(
                 {
                     user: {
-                        id: req.user.id,
-                        email: req.user.email,
-                        displayName: req.user.displayName,
+                        id: user.id,
+                        email: user.email,
+                        displayName: user.displayName,
                     },
                 },
                 process.env.JWT_SECRET || 'test-secret',
@@ -42,11 +42,11 @@ router.get(
             // Send token in response
             res.json({ token });
         } catch (err) {
-            console.error('Token generation error:', err);
-            res.status(500).json({ msg: 'Error generating token' });
+            logger.error('Token generation error:', err);
+            res.status(401).json({ msg: 'Authentication failed' });
         }
-    }
-);
+    })(req, res, next);
+});
 
 /**
  * @route   GET /api/auth/logout
@@ -68,8 +68,8 @@ router.get('/current', auth, (req, res) => {
 });
 
 // Error handler for authentication failures
-router.use((err, req, res, next) => {
-    console.error('Auth error:', err);
+router.use((err, req, res) => {
+    logger.error('Auth error:', err);
     res.status(401).json({ msg: 'Authentication failed' });
 });
 

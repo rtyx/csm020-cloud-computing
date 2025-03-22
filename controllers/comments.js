@@ -1,5 +1,6 @@
 const Comment = require('../models/Comment');
 const Post = require('../models/Post');
+const logger = require('../utils/logger');
 
 /**
  * Create a new comment on a post
@@ -38,7 +39,7 @@ exports.createComment = async (req, res) => {
 
         res.status(201).json(comment);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Post not found' });
         }
@@ -68,7 +69,7 @@ exports.getComments = async (req, res) => {
 
         res.json(comments);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Post not found' });
         }
@@ -101,7 +102,7 @@ exports.getComment = async (req, res) => {
 
         res.json(comment);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Comment not found' });
         }
@@ -145,7 +146,7 @@ exports.updateComment = async (req, res) => {
 
         res.json(comment);
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Comment not found' });
         }
@@ -184,7 +185,7 @@ exports.deleteComment = async (req, res) => {
 
         res.json({ msg: 'Comment deleted' });
     } catch (err) {
-        console.error(err.message);
+        logger.error(err.message);
         if (err.kind === 'ObjectId') {
             return res.status(404).json({ msg: 'Comment not found' });
         }

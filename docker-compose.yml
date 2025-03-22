@@ -2,21 +2,37 @@ version: '3.8'
 
 services:
     app:
-        build: .
+        build:
+            context: .
+            dockerfile: Dockerfile
+            args:
+                - NODE_ENV=${NODE_ENV:-production}
         ports:
-            - '3000:3000'
+            - '${PORT:-3000}:${PORT:-3000}'
         environment:
             - NODE_ENV=${NODE_ENV:-production}
+            - PORT=${PORT:-3000}
             - MONGODB_URI=mongodb://mongodb:27017/miniwall
             - JWT_SECRET=${JWT_SECRET:-your-production-secret}
             - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
             - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+            - SESSION_SECRET=${SESSION_SECRET:-your-session-secret}
         volumes:
-            - .:/usr/src/app
-            - /usr/src/app/node_modules
+            - ./dist:/usr/src/app/dist
         depends_on:
             - mongodb
         restart: unless-stopped
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'curl',
+                    '-f',
+                    'http://localhost:${PORT:-3000}/api/health',
+                ]
+            interval: 30s
+            timeout: 10s
+            retries: 3
 
     mongodb:
         image: mongo:6
@@ -25,6 +41,11 @@ services:
         volumes:
             - mongodb_data:/data/db
         restart: unless-stopped
+        healthcheck:
+            test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
 
 volumes:
     mongodb_data:

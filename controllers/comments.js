@@ -11,15 +11,6 @@ exports.createComment = async (req, res) => {
     const { content } = req.body;
     const postId = req.params.postId;
 
-    // Input validation
-    if (!content) {
-      return res.status(400).json({ msg: 'Please provide comment content' });
-    }
-
-    if (content.length > 500) {
-      return res.status(400).json({ msg: 'Comment cannot exceed 500 characters' });
-    }
-
     // Check if post exists
     const post = await Post.findById(postId);
     if (!post) {
@@ -120,15 +111,6 @@ exports.getComment = async (req, res) => {
 exports.updateComment = async (req, res) => {
   try {
     const { content } = req.body;
-    
-    // Input validation
-    if (!content) {
-      return res.status(400).json({ msg: 'Please provide comment content' });
-    }
-
-    if (content.length > 500) {
-      return res.status(400).json({ msg: 'Comment cannot exceed 500 characters' });
-    }
 
     const comment = await Comment.findById(req.params.commentId);
 

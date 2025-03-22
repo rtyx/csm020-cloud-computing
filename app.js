@@ -3,6 +3,7 @@ const cors = require('cors');
 const passport = require('passport');
 const session = require('express-session');
 const connectDB = require('./config/db');
+const logger = require('./utils/logger');
 
 const app = express();
 
@@ -43,9 +44,9 @@ app.use('/api/health', healthRoutes);
 app.use('/api/posts/:postId/comments', require('./routes/comments'));
 
 // Error handling middleware
-app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(500).json({ msg: 'Something broke!' });
+app.use((err, req, res) => {
+    logger.error('Auth error:', err);
+    res.status(500).json({ message: 'Server error' });
 });
 
 module.exports = app;

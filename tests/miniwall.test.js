@@ -1,9 +1,9 @@
-const request = require('supertest');
-const nock = require('nock');
-const app = require('../app');
-const users = require('./fixtures/users');
-const { authenticateUser, authRequest } = require('./helpers/auth');
-require('./setup');
+import request from 'supertest';
+import nock from 'nock';
+import app from '../app.js';
+import users from './fixtures/users.js';
+import { authenticateUser, authRequest } from './helpers/auth.js';
+import './setup.js';
 
 describe('MiniWall API Integration Tests', () => {
     const tokens = {};

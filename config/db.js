@@ -7,10 +7,11 @@ const connectDB = async () => {
             return;
         }
 
-        const dbURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/miniwall';
+        const dbURI =
+            process.env.MONGODB_URI || 'mongodb://localhost:27017/miniwall';
         await mongoose.connect(dbURI, {
             useNewUrlParser: true,
-            useUnifiedTopology: true
+            useUnifiedTopology: true,
         });
 
         console.log('MongoDB Connected...');

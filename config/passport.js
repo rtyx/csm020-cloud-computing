@@ -1,5 +1,6 @@
-const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const User = require('../models/User');
+const logger = require('../utils/logger');
+const GoogleStrategy = require('passport-google-oauth20').Strategy;
 
 module.exports = function (passport) {
     passport.use(
@@ -24,7 +25,7 @@ module.exports = function (passport) {
 
                     done(null, user);
                 } catch (err) {
-                    console.error(err);
+                    logger.error(err);
                     done(err, null);
                 }
             }
@@ -40,6 +41,7 @@ module.exports = function (passport) {
             const user = await User.findById(id);
             done(null, user);
         } catch (err) {
+            logger.error(err);
             done(err, null);
         }
     });

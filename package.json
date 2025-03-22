@@ -5,8 +5,10 @@
     "author": "Rafael Toledano Illán",
     "type": "module",
     "scripts": {
-        "start": "node server.js",
+        "start": "node dist/server.js",
         "dev": "nodemon server.js",
+        "build": "rimraf dist && babel ./ --out-dir dist --copy-files --ignore node_modules,dist,coverage,.git,tests",
+        "serve": "npm run build && node dist/server.js",
         "test": "jest",
         "test:watch": "jest --watch",
         "test:coverage": "jest --coverage",
@@ -28,9 +30,11 @@
         "passport-google-oauth20": "^2.0.0"
     },
     "devDependencies": {
+        "@babel/cli": "^7.23.9",
         "@babel/core": "^7.26.10",
         "@babel/preset-env": "^7.26.9",
         "babel-jest": "^29.7.0",
+        "core-js": "^3.0.0",
         "eslint": "^9.23.0",
         "husky": "^9.1.7",
         "jest": "^29.7.0",
@@ -39,6 +43,7 @@
         "nock": "^14.0.1",
         "nodemon": "^3.1.9",
         "prettier": "^3.5.3",
+        "rimraf": "^5.0.10",
         "supertest": "^6.3.4"
     },
     "lint-staged": {

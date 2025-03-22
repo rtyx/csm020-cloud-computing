@@ -1,9 +1,6 @@
 const request = require('supertest');
 const nock = require('nock');
 const app = require('../app');
-const User = require('../models/User');
-const Post = require('../models/Post');
-const Comment = require('../models/Comment');
 const users = require('./fixtures/users');
 const { authenticateUser, authRequest } = require('./helpers/auth');
 require('./setup');

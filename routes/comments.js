@@ -1,19 +1,20 @@
-const express = require('express');
-const router = express.Router({ mergeParams: true }); // to access params from parent router
-const auth = require('../middleware/auth');
-const {
+import express from 'express';
+import auth from '../middleware/auth.js';
+import {
     createComment,
     getComments,
     getComment,
     updateComment,
     deleteComment,
-} = require('../controllers/comments');
-const {
+} from '../controllers/comments.js';
+import {
     validateComment,
     validateCommentId,
     validatePostId,
     handleValidationErrors,
-} = require('../middleware/validators/commentValidators');
+} from '../middleware/validators/commentValidators.js';
+
+const router = express.Router({ mergeParams: true });
 
 /**
  * @route   POST /api/posts/:postId/comments
@@ -78,4 +79,4 @@ router.delete(
     deleteComment
 );
 
-module.exports = router;
+export default router;

@@ -1,9 +1,10 @@
-const request = require('supertest');
-const nock = require('nock');
-const app = require('../app');
-const User = require('../models/User');
-const users = require('./fixtures/users');
-const { authenticateUser, mockGoogleOAuthError } = require('./helpers/auth');
+import request from 'supertest';
+import nock from 'nock';
+import app from '../app.js';
+import User from '../models/User.js';
+import users from './fixtures/users.js';
+import { authenticateUser, mockGoogleOAuthError } from './helpers/auth.js';
+import './setup.js';
 
 describe('Google OAuth Authentication', () => {
     beforeEach(() => {

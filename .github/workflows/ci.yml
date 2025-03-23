@@ -141,33 +141,38 @@ jobs:
             - name: Configure SSH keys
               run: |
                   mkdir -p ~/.ssh
-                  gcloud compute os-login ssh-keys add --key-file ~/.ssh/google_compute_engine.pub || true
-                  gcloud compute config-ssh
+                  ssh-keygen -t rsa -f ~/.ssh/google_compute_engine -N "" -C ${{ github.actor }}
+                  gcloud compute os-login ssh-keys add --key-file ~/.ssh/google_compute_engine.pub
+                  chmod 600 ~/.ssh/google_compute_engine
 
             - name: Deploy to VM
               run: |
                   # Get the latest image tag
                   IMAGE_TAG=$(echo "${{ steps.meta.outputs.tags }}" | head -n 1)
 
-                  # Deploy using gcloud compute ssh
-                  gcloud compute ssh ${{ secrets.GCP_VM_NAME }} --zone=${{ secrets.GCP_ZONE }} --project=${{ secrets.GCP_PROJECT_ID }} --command="
-                    # Pull the latest image
-                    docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \
-                    docker pull ${IMAGE_TAG} && \
-                    
-                    # Stop and remove existing container if it exists
-                    docker stop csm020-app || true && \
-                    docker rm csm020-app || true && \
-                    
-                    # Run the new container
-                    docker run -d \
-                      --name csm020-app \
-                      --restart unless-stopped \
-                      -p 80:3000 \
-                      -e MONGODB_URI='${{ secrets.PROD_MONGODB_URI }}' \
-                      -e JWT_SECRET='${{ secrets.PROD_JWT_SECRET }}' \
-                      -e GOOGLE_CLIENT_ID='${{ secrets.PROD_GOOGLE_CLIENT_ID }}' \
-                      -e GOOGLE_CLIENT_SECRET='${{ secrets.PROD_GOOGLE_CLIENT_SECRET }}' \
-                      -e GOOGLE_CALLBACK_URL='${{ secrets.PROD_GOOGLE_CALLBACK_URL }}' \
-                      ${IMAGE_TAG}
-                  "
+                  # Deploy using gcloud compute ssh with IAP
+                  gcloud compute ssh ${{ secrets.GCP_VM_NAME }} \
+                    --zone=${{ secrets.GCP_ZONE }} \
+                    --project=${{ secrets.GCP_PROJECT_ID }} \
+                    --tunnel-through-iap \
+                    --command="
+                      # Pull the latest image
+                      docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \
+                      docker pull ${IMAGE_TAG} && \
+                      
+                      # Stop and remove existing container if it exists
+                      docker stop csm020-app || true && \
+                      docker rm csm020-app || true && \
+                      
+                      # Run the new container
+                      docker run -d \
+                        --name csm020-app \
+                        --restart unless-stopped \
+                        -p 80:3000 \
+                        -e MONGODB_URI='${{ secrets.PROD_MONGODB_URI }}' \
+                        -e JWT_SECRET='${{ secrets.PROD_JWT_SECRET }}' \
+                        -e GOOGLE_CLIENT_ID='${{ secrets.PROD_GOOGLE_CLIENT_ID }}' \
+                        -e GOOGLE_CLIENT_SECRET='${{ secrets.PROD_GOOGLE_CLIENT_SECRET }}' \
+                        -e GOOGLE_CALLBACK_URL='${{ secrets.PROD_GOOGLE_CALLBACK_URL }}' \
+                        ${IMAGE_TAG}
+                    "

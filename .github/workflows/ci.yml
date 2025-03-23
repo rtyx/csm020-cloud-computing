@@ -138,6 +138,12 @@ jobs:
             - name: Set up Cloud SDK
               uses: google-github-actions/setup-gcloud@v2
 
+            - name: Configure SSH keys
+              run: |
+                  mkdir -p ~/.ssh
+                  gcloud compute os-login ssh-keys add --key-file ~/.ssh/google_compute_engine.pub || true
+                  gcloud compute config-ssh
+
             - name: Deploy to VM
               run: |
                   # Get the latest image tag

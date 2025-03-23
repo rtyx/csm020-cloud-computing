@@ -45,7 +45,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/posts/:postId/comments', commentsRoutes);
 
 // Error handling middleware
-app.use((err, req, res) => {
+app.use((err, req, res, next) => {
     logger.error(err.stack);
     res.status(500).json({ message: 'Server error' });
 });

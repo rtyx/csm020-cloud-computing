@@ -83,6 +83,8 @@ jobs:
     docker:
         needs: [lint, format, test]
         runs-on: ubuntu-latest
+        outputs:
+            image_tag: ${{ steps.meta.outputs.tags }}
         permissions:
             contents: read
             packages: write
@@ -127,7 +129,6 @@ jobs:
     deploy:
         needs: docker
         runs-on: ubuntu-latest
-
         steps:
             - name: Google Auth
               id: auth
@@ -147,8 +148,9 @@ jobs:
 
             - name: Deploy to VM
               run: |
-                  # Get the latest image tag
-                  IMAGE_TAG=$(echo "${{ steps.meta.outputs.tags }}" | head -n 1)
+                  # Get the latest image tag (first line from the list of tags)
+                  IMAGE_TAG=$(echo "${{ needs.docker.outputs.image_tag }}" | head -n 1)
+                  echo "Using image tag: ${IMAGE_TAG}"
 
                   # Deploy using gcloud compute ssh with IAP
                   gcloud compute ssh ${{ secrets.GCP_VM_NAME }} \

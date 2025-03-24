@@ -18,19 +18,19 @@ fi
 
 echo "Using SSH user: $SSH_USER"
 
-# Create inventory file with actual values
+# Create inventory file with actual values, outputting to a proper YAML file
 sed -e "s/\${INSTANCE_IP}/$INSTANCE_IP/g" \
     -e "s/\${SSH_USER}/$SSH_USER/g" \
-    ansible/inventory/hosts.yml > ansible/inventory/hosts.yml.tmp
+    ansible/inventory/hosts.yml > ansible/inventory/hosts.generated.yml
 
-# Run Ansible playbook and capture its exit code
+# Run Ansible playbook using the generated inventory file and capture its exit code
 ansible-playbook \
-  -i ansible/inventory/hosts.yml.tmp \
+  -i ansible/inventory/hosts.generated.yml \
   ansible/playbooks/configure-instance.yml || {
     echo "Ansible playbook failed"
-    rm ansible/inventory/hosts.yml.tmp
+    rm ansible/inventory/hosts.generated.yml
     exit 1
   }
 
 # Clean up
-rm ansible/inventory/hosts.yml.tmp 
+rm ansible/inventory/hosts.generated.yml

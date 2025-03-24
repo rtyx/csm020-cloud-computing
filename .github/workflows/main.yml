@@ -190,9 +190,9 @@ jobs:
                   until [ $RETRY_COUNT -ge $MAX_RETRIES ]
                   do
                     # Deploy using standard gcloud compute ssh
-                    gcloud compute ssh ${{ secrets.GCP_VM_NAME }} \
-                      --zone=${{ secrets.GCP_ZONE }} \
-                      --project=${{ secrets.GCP_PROJECT_ID }} \
+                    gcloud compute ssh csm020-app \
+                      --zone=europe-west4-a \
+                      --project=csm020-447616 \
                       --no-user-output-enabled \
                       --command="
                         # Pull the latest image

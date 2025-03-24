@@ -8,4 +8,5 @@ module "compute-engine" {
   source  = "./modules/compute-engine"
   name    = "${var.name}-instance"
   network = module.vpc.vpc_network
+  zone    = var.zone
 }

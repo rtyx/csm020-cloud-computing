@@ -25,7 +25,6 @@ echo "ENABLE SERVICES"
 
 gcloud services enable cloudresourcemanager.googleapis.com
 gcloud services enable iam.googleapis.com
-gcloud services enable iap.googleapis.com
 gcloud services enable compute.googleapis.com
 
 echo "COMPLETED"

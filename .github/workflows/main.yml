@@ -12,8 +12,10 @@ env:
     IMAGE_NAME: ${{ github.repository }}
     NODE_VERSION: '20'
     TERRAFORM_VERSION: '0.14.8'
+    GCP_PROJECT_ID: csm020-447616
     GCP_REGION: europe-west4
     GCP_ZONE: europe-west4-a
+    GCP_INSTANCE: csm020-447616-instance
 
 jobs:
     quality:
@@ -65,11 +67,11 @@ jobs:
         environment: production
         env:
             tf_working_dir: '.'
-            tf_bucket_name: 'csm020-447616-bucket'
-            TF_VAR_project_id: 'csm020-447616'
-            TF_VAR_name: 'csm020-447616'
-            TF_VAR_region: 'europe-west4'
-            TF_VAR_zone: 'europe-west4-a'
+            tf_bucket_name: csm020-447616-bucket
+            TF_VAR_project_id: csm020-447616
+            TF_VAR_name: csm020-447616
+            TF_VAR_region: europe-west4
+            TF_VAR_zone: europe-west4-a
 
         steps:
             - name: Checkout repository
@@ -78,7 +80,7 @@ jobs:
             - name: Setup Cloud SDK
               uses: google-github-actions/setup-gcloud@v2
               with:
-                  project_id: ${{ env.TF_VAR_project_id }}
+                  project_id: ${{ env.GCP_PROJECT_ID }}
 
             - name: Authenticate to Google Cloud
               uses: google-github-actions/auth@v2
@@ -193,9 +195,9 @@ jobs:
                   until [ $RETRY_COUNT -ge $MAX_RETRIES ]
                   do
                     # Deploy using standard gcloud compute ssh
-                    gcloud compute ssh csm020-447616-instance \
-                      --zone=europe-west4-a \
-                      --project=csm020-447616 \
+                    gcloud compute ssh ${{ env.GCP_INSTANCE }} \
+                      --zone=${{ env.GCP_ZONE }} \
+                      --project=${{ env.GCP_PROJECT_ID }} \
                       --no-user-output-enabled \
                       --command="
                         sudo docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \
@@ -229,4 +231,4 @@ jobs:
                   echo "Waiting for application to be ready..."
                   sleep 30  # Give the application time to start
                   # Add health check verification here if you have a health endpoint
-                  curl -f http://csm020-447616-instance:80/api/health || exit 1
+                  curl -f http://${{ env.GCP_INSTANCE }}:80/api/health || exit 1

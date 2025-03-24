@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Exit on any error
+set -e
+
 # Get instance IP
 INSTANCE_IP=$(gcloud compute instances describe csm020-447616-instance \
   --zone=europe-west4-a \
@@ -20,11 +23,14 @@ sed -e "s/\${INSTANCE_IP}/$INSTANCE_IP/g" \
     -e "s/\${SSH_USER}/$SSH_USER/g" \
     ansible/inventory/hosts.yml > ansible/inventory/hosts.yml.tmp
 
-# Run Ansible playbook
+# Run Ansible playbook and capture its exit code
 ansible-playbook \
   -i ansible/inventory/hosts.yml.tmp \
-  --inventory-format yaml \
-  ansible/playbooks/configure-instance.yml
+  ansible/playbooks/configure-instance.yml || {
+    echo "Ansible playbook failed"
+    rm ansible/inventory/hosts.yml.tmp
+    exit 1
+  }
 
 # Clean up
 rm ansible/inventory/hosts.yml.tmp 

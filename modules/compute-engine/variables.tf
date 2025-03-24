@@ -20,3 +20,8 @@ variable "ssh_user" {
   type    = string
   default = "ubuntu"
 }
+
+variable "zone" {
+  type        = string
+  description = "The zone to host the instance in."
+}

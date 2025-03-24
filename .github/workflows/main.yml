@@ -235,6 +235,20 @@ jobs:
                     --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
                   echo "Instance IP: ${INSTANCE_IP}"
 
-                  sleep 30  # Give the application time to start
-                  # Add health check verification here if you have a health endpoint
-                  curl -f http://${INSTANCE_IP}:80/api/health || exit 1
+                  # Wait longer for the application to start and check container status
+                  echo "Waiting 60 seconds for application to start..."
+                  sleep 60
+
+                  # Check container status
+                  echo "Checking container status..."
+                  gcloud compute ssh ${{ env.GCP_INSTANCE }} \
+                    --zone=${{ env.GCP_ZONE }} \
+                    --command="sudo docker ps -a" || true
+
+                  echo "Checking container logs..."
+                  gcloud compute ssh ${{ env.GCP_INSTANCE }} \
+                    --zone=${{ env.GCP_ZONE }} \
+                    --command="sudo docker logs csm020-app" || true
+
+                  echo "Attempting health check..."
+                  curl -v -f http://${INSTANCE_IP}:80/api/health || exit 1

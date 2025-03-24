@@ -229,4 +229,4 @@ jobs:
                   echo "Waiting for application to be ready..."
                   sleep 30  # Give the application time to start
                   # Add health check verification here if you have a health endpoint
-                  curl -f http://csm020-instance:3000/api/health || exit 1
+                  curl -f http://csm020-447616-instance:80/api/health || exit 1

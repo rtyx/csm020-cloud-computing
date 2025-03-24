@@ -75,13 +75,15 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@v4
 
+            - name: Setup Cloud SDK
+              uses: google-github-actions/setup-gcloud@v2
+              with:
+                  project_id: ${{ env.TF_VAR_project_id }}
+
             - name: Authenticate to Google Cloud
-              id: auth
               uses: google-github-actions/auth@v2
               with:
                   credentials_json: '${{ secrets.GCP_SA_KEY }}'
-                  export_environment_variables: true
-                  create_credentials_file: true
 
             - name: Setup Terraform
               uses: hashicorp/setup-terraform@v3
@@ -89,20 +91,24 @@ jobs:
                   terraform_version: ${{ env.TERRAFORM_VERSION }}
 
             - name: Terraform Init
-              env:
-                  GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
-              run: terraform init -backend-config="bucket=${{ env.tf_bucket_name }}"
+              run: |
+                  export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/gha-creds-296cd754ac59696a.json"
+                  terraform init -backend-config="bucket=${{ env.tf_bucket_name }}" -backend-config="credentials=${GOOGLE_APPLICATION_CREDENTIALS}"
 
             - name: Terraform Validate
               run: terraform validate
 
             - name: Terraform Plan
               id: plan
-              run: terraform plan -out=tfplan
+              run: |
+                  export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/gha-creds-296cd754ac59696a.json"
+                  terraform plan -out=tfplan
 
             - name: Terraform Apply
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-              run: terraform apply -auto-approve tfplan
+              run: |
+                  export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/gha-creds-296cd754ac59696a.json"
+                  terraform apply -auto-approve tfplan
 
     build:
         name: Build & Push Image

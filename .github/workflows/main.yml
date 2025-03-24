@@ -190,7 +190,7 @@ jobs:
                   until [ $RETRY_COUNT -ge $MAX_RETRIES ]
                   do
                     # Deploy using standard gcloud compute ssh
-                    gcloud compute ssh csm020-instance \
+                    gcloud compute ssh csm020-447616-instance \
                       --zone=europe-west4-a \
                       --project=csm020-447616 \
                       --no-user-output-enabled \

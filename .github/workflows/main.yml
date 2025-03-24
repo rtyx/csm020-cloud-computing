@@ -161,6 +161,9 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
         steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
             - name: Google Auth
               uses: google-github-actions/auth@v2
               with:
@@ -195,16 +198,11 @@ jobs:
                       --project=csm020-447616 \
                       --no-user-output-enabled \
                       --command="
-                        # Pull the latest image
-                        docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \
-                        docker pull ${IMAGE_TAG} && \
-                        
-                        # Stop and remove existing container if it exists
-                        docker stop csm020-app || true && \
-                        docker rm csm020-app || true && \
-                        
-                        # Run the new container
-                        docker run -d \
+                        sudo docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \
+                        sudo docker pull ${IMAGE_TAG} && \
+                        sudo docker stop csm020-app || true && \
+                        sudo docker rm csm020-app || true && \
+                        sudo docker run -d \
                           --name csm020-app \
                           --restart unless-stopped \
                           -p 80:3000 \

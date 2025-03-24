@@ -92,17 +92,14 @@ jobs:
 
             - name: Terraform Init
               run: |
-                  export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/gha-creds-296cd754ac59696a.json"
-                  terraform init -backend-config="bucket=${{ env.tf_bucket_name }}" -backend-config="credentials=${GOOGLE_APPLICATION_CREDENTIALS}"
+                  terraform init -backend-config="bucket=${{ env.tf_bucket_name }}" -backend-config="credentials=$GOOGLE_APPLICATION_CREDENTIALS"
 
             - name: Terraform Validate
               run: terraform validate
 
             - name: Terraform Plan
               id: plan
-              run: |
-                  export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/gha-creds-296cd754ac59696a.json"
-                  terraform plan -out=tfplan
+              run: terraform plan -out=tfplan
 
             - name: Terraform Apply
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'

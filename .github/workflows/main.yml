@@ -208,6 +208,11 @@ jobs:
                   IMAGE_TAG=$(echo "${{ needs.build.outputs.image_tag }}" | head -n 1)
                   echo "Using image tag: ${IMAGE_TAG}"
 
+                  # Get instance details from Terraform
+                  INSTANCE_NAME=$(terraform output -raw instance)
+                  ZONE=$(terraform output -raw zone)
+                  echo "Deploying to instance: ${INSTANCE_NAME} in zone: ${ZONE}"
+
                   # Add retry logic for SSH connection
                   MAX_RETRIES=3
                   RETRY_COUNT=0
@@ -215,8 +220,8 @@ jobs:
                   until [ $RETRY_COUNT -ge $MAX_RETRIES ]
                   do
                     # Deploy using standard gcloud compute ssh
-                    gcloud compute ssh ${{ env.GCP_INSTANCE }} \
-                      --zone=${{ env.GCP_ZONE }} \
+                    gcloud compute ssh ${INSTANCE_NAME} \
+                      --zone=${ZONE} \
                       --project=${{ env.GCP_PROJECT_ID }} \
                       --no-user-output-enabled \
                       --command="

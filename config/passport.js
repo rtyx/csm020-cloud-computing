@@ -9,7 +9,9 @@ export function configurePassport(passport) {
                 clientID: process.env.GOOGLE_CLIENT_ID || 'test-client-id',
                 clientSecret:
                     process.env.GOOGLE_CLIENT_SECRET || 'test-client-secret',
-                callbackURL: '/api/auth/google/callback',
+                callbackURL:
+                    process.env.GOOGLE_CALLBACK_URL ||
+                    '/api/auth/google/callback',
             },
             async (accessToken, refreshToken, profile, done) => {
                 try {

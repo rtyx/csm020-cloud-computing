@@ -12,8 +12,8 @@ env:
     IMAGE_NAME: ${{ github.repository }}
     NODE_VERSION: '20'
     TERRAFORM_VERSION: '0.14.8'
-    GCP_REGION: europe-west1
-    GCP_ZONE: europe-west1-a
+    GCP_REGION: europe-west4
+    GCP_ZONE: europe-west4-a
 
 jobs:
     quality:

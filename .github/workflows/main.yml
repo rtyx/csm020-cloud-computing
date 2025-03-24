@@ -49,7 +49,8 @@ jobs:
               run: npm ci
 
             - name: Run parallel checks
-              run: npm install -g npm-run-all
+              run: |
+                  npm install -g npm-run-all
                   npm-run-all --parallel lint format:check test
               env:
                   MONGODB_URI: mongodb://localhost:27017/test

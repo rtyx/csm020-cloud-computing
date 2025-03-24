@@ -38,6 +38,27 @@ gcloud compute instances add-metadata $(terraform output -raw instance) \
     --zone=$(terraform output -raw zone) \
     --metadata-from-file ssh-keys=/home/runner/.ssh/google_compute_engine.pub
 
+# Wait for instance to be ready
+echo "Waiting for instance to be ready..."
+sleep 30
+
+# Create SSH config file
+echo "Creating SSH config file..."
+cat > /home/runner/.ssh/config << EOF
+Host ${INSTANCE_IP}
+    HostName ${INSTANCE_IP}
+    User ${SSH_USER}
+    IdentityFile /home/runner/.ssh/google_compute_engine
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+EOF
+
+chmod 600 /home/runner/.ssh/config
+
+# Test SSH connection
+echo "Testing SSH connection..."
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${SSH_USER}@${INSTANCE_IP} 'echo "SSH connection successful"'
+
 # Create inventory file
 echo "Creating inventory file..."
 cat > inventory.yml << EOF
@@ -47,6 +68,7 @@ all:
       ansible_host: $INSTANCE_IP
       ansible_user: $SSH_USER
       ansible_ssh_private_key_file: /home/runner/.ssh/google_compute_engine
+      ansible_ssh_common_args: '-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
 EOF
 
 # Run Ansible playbook

@@ -117,12 +117,6 @@ jobs:
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'
               run: terraform apply -auto-approve tfplan
 
-            - name: Run Ansible Playbook
-              if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-              run: |
-                  chmod +x scripts/run-ansible.sh
-                  ./scripts/run-ansible.sh
-
     build:
         name: Build & Push Image
         needs: [quality]

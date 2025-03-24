@@ -200,9 +200,9 @@ jobs:
                   IMAGE_TAG=$(echo "${{ needs.build.outputs.image_tag }}" | head -n 1)
                   echo "Using image tag: ${IMAGE_TAG}"
 
-                  # Get instance details from Terraform
-                  INSTANCE_NAME=$(terraform output -raw instance)
-                  ZONE=$(terraform output -raw zone)
+                  # Use environment variables for instance details
+                  INSTANCE_NAME=${{ env.GCP_INSTANCE }}
+                  ZONE=${{ env.GCP_ZONE }}
                   echo "Deploying to instance: ${INSTANCE_NAME} in zone: ${ZONE}"
 
                   # Add retry logic for SSH connection

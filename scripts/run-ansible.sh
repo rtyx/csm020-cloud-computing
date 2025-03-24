@@ -23,6 +23,7 @@ sed -e "s/\${INSTANCE_IP}/$INSTANCE_IP/g" \
 # Run Ansible playbook
 ansible-playbook \
   -i ansible/inventory/hosts.yml.tmp \
+  --inventory-format yaml \
   ansible/playbooks/configure-instance.yml
 
 # Clean up

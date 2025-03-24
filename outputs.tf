@@ -13,3 +13,7 @@ output "instance_ip" {
 output "ssh_user" {
     value = "ubuntu"  # Default user for Ubuntu images
 }
+
+output "zone" {
+    value = var.zone
+}

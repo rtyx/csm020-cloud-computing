@@ -79,6 +79,8 @@ jobs:
               uses: google-github-actions/auth@v2
               with:
                   credentials_json: '${{ secrets.GCP_SA_KEY }}'
+                  export_environment_variables: true
+                  create_credentials_file: true
 
             - name: Setup Terraform
               uses: hashicorp/setup-terraform@v3
@@ -86,6 +88,8 @@ jobs:
                   terraform_version: ${{ env.TERRAFORM_VERSION }}
 
             - name: Terraform Init
+              env:
+                  GOOGLE_CREDENTIALS: ${{ secrets.GCP_SA_KEY }}
               run: terraform init -backend-config="bucket=${{ env.tf_bucket_name }}"
 
             - name: Terraform Validate

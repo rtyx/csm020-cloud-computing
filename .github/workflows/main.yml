@@ -114,7 +114,6 @@ jobs:
               run: terraform plan -out=tfplan
 
             - name: Terraform Apply
-              if: github.ref == 'refs/heads/main' && github.event_name == 'push'
               run: terraform apply -auto-approve tfplan
 
     build:
@@ -172,7 +171,6 @@ jobs:
         needs: [infrastructure, build]
         runs-on: ubuntu-latest
         environment: production
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
         steps:
             - name: Checkout repository

@@ -69,7 +69,7 @@ jobs:
         runs-on: ubuntu-latest
         environment: production
         env:
-            tf_working_dir: 'terraform'
+            tf_working_dir: '.'
             tf_bucket_name: csm020-447616-bucket
             TF_VAR_project_id: csm020-447616
             TF_VAR_name: csm020-447616
@@ -104,25 +104,18 @@ jobs:
 
             - name: Terraform Init
               run: |
-                  cd ${{ env.tf_working_dir }}
                   terraform init -backend-config="bucket=${{ env.tf_bucket_name }}" -backend-config="credentials=$GOOGLE_APPLICATION_CREDENTIALS"
 
             - name: Terraform Validate
-              run: |
-                  cd ${{ env.tf_working_dir }}
-                  terraform validate
+              run: terraform validate
 
             - name: Terraform Plan
               id: plan
-              run: |
-                  cd ${{ env.tf_working_dir }}
-                  terraform plan -out=tfplan
+              run: terraform plan -out=tfplan
 
             - name: Terraform Apply
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-              run: |
-                  cd ${{ env.tf_working_dir }}
-                  terraform apply -auto-approve tfplan
+              run: terraform apply -auto-approve tfplan
 
             - name: Run Ansible Playbook
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'

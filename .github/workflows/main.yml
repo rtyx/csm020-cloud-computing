@@ -68,8 +68,8 @@ jobs:
             tf_bucket_name: 'csm020-447616-bucket'
             TF_VAR_project_id: 'csm020-447616'
             TF_VAR_name: 'csm020-447616'
-            TF_VAR_region: 'europe-west1'
-            TF_VAR_zone: 'europe-west1-a'
+            TF_VAR_region: 'europe-west4'
+            TF_VAR_zone: 'europe-west4-a'
 
         steps:
             - name: Checkout repository

@@ -54,7 +54,7 @@ EOF
 
 # Run Ansible playbook
 echo "Running Ansible playbook..."
-ansible-playbook -i inventory.yml --inventory-format yaml ansible/playbook.yml
+ansible-playbook -i inventory.yml ansible/playbooks/configure-instance.yml
 
 # Cleanup
 echo "Cleaning up..."

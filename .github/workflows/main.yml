@@ -16,6 +16,7 @@ env:
     GCP_REGION: europe-west4
     GCP_ZONE: europe-west4-a
     GCP_INSTANCE: csm020-447616-instance
+    GCP_SSH_USER: ${{ secrets.GCP_SSH_USER }}
 
 jobs:
     quality:

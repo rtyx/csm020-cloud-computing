@@ -214,6 +214,9 @@ jobs:
                       --project=${{ env.GCP_PROJECT_ID }} \
                       --no-user-output-enabled \
                       --command="
+                        # Create Docker network if it doesn't exist
+                        sudo docker network create app-network || true
+
                         # Setup MongoDB container
                         sudo docker stop mongodb || true
                         sudo docker rm mongodb || true

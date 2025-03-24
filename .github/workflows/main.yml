@@ -183,32 +183,47 @@ jobs:
                   IMAGE_TAG=$(echo "${{ needs.build.outputs.image_tag }}" | head -n 1)
                   echo "Using image tag: ${IMAGE_TAG}"
 
-                  # Deploy using gcloud compute ssh with IAP
-                  gcloud compute ssh ${{ secrets.GCP_VM_NAME }} \
-                    --zone=${{ secrets.GCP_ZONE }} \
-                    --project=${{ secrets.GCP_PROJECT_ID }} \
-                    --tunnel-through-iap \
-                    --command="
-                      # Pull the latest image
-                      docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \
-                      docker pull ${IMAGE_TAG} && \
-                      
-                      # Stop and remove existing container if it exists
-                      docker stop csm020-app || true && \
-                      docker rm csm020-app || true && \
-                      
-                      # Run the new container
-                      docker run -d \
-                        --name csm020-app \
-                        --restart unless-stopped \
-                        -p 80:3000 \
-                        -e MONGODB_URI='${{ secrets.PROD_MONGODB_URI }}' \
-                        -e JWT_SECRET='${{ secrets.PROD_JWT_SECRET }}' \
-                        -e GOOGLE_CLIENT_ID='${{ secrets.PROD_GOOGLE_CLIENT_ID }}' \
-                        -e GOOGLE_CLIENT_SECRET='${{ secrets.PROD_GOOGLE_CLIENT_SECRET }}' \
-                        -e GOOGLE_CALLBACK_URL='${{ secrets.PROD_GOOGLE_CALLBACK_URL }}' \
-                        ${IMAGE_TAG}
-                    "
+                  # Add retry logic for SSH connection
+                  MAX_RETRIES=3
+                  RETRY_COUNT=0
+
+                  until [ $RETRY_COUNT -ge $MAX_RETRIES ]
+                  do
+                    # Deploy using standard gcloud compute ssh
+                    gcloud compute ssh ${{ secrets.GCP_VM_NAME }} \
+                      --zone=${{ secrets.GCP_ZONE }} \
+                      --project=${{ secrets.GCP_PROJECT_ID }} \
+                      --command="
+                        # Pull the latest image
+                        docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \
+                        docker pull ${IMAGE_TAG} && \
+                        
+                        # Stop and remove existing container if it exists
+                        docker stop csm020-app || true && \
+                        docker rm csm020-app || true && \
+                        
+                        # Run the new container
+                        docker run -d \
+                          --name csm020-app \
+                          --restart unless-stopped \
+                          -p 80:3000 \
+                          -e MONGODB_URI='${{ secrets.PROD_MONGODB_URI }}' \
+                          -e JWT_SECRET='${{ secrets.PROD_JWT_SECRET }}' \
+                          -e GOOGLE_CLIENT_ID='${{ secrets.PROD_GOOGLE_CLIENT_ID }}' \
+                          -e GOOGLE_CLIENT_SECRET='${{ secrets.PROD_GOOGLE_CLIENT_SECRET }}' \
+                          -e GOOGLE_CALLBACK_URL='${{ secrets.PROD_GOOGLE_CALLBACK_URL }}' \
+                          ${IMAGE_TAG}
+                      " && break
+
+                    RETRY_COUNT=$((RETRY_COUNT+1))
+                    echo "Retry $RETRY_COUNT of $MAX_RETRIES"
+                    sleep 10
+                  done
+
+                  if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+                    echo "Failed to connect after $MAX_RETRIES attempts"
+                    exit 1
+                  fi
 
             - name: Verify Deployment
               run: |

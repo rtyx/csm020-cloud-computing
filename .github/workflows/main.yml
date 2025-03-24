@@ -151,9 +151,7 @@ jobs:
         name: Deploy Application
         needs: [infrastructure, build]
         runs-on: ubuntu-latest
-        environment:
-            name: production
-            url: ${{ secrets.PROD_DOMAIN }}
+        environment: production
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
         steps:

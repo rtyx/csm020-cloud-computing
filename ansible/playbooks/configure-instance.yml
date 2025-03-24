@@ -1,0 +1,94 @@
+---
+- name: Configure GCP instance with Docker and MongoDB setup
+  hosts: all
+  become: true
+  vars:
+      mongodb_data_dir: /mnt/mongodb
+      mongodb_disk_device: /dev/disk/by-id/google-mongodb-data
+
+  tasks:
+      - name: Install required packages
+        apt:
+            name:
+                - apt-transport-https
+                - ca-certificates
+                - curl
+                - gnupg
+                - lsb-release
+            state: present
+            update_cache: true
+
+      - name: Add Docker GPG key
+        apt_key:
+            url: https://download.docker.com/linux/ubuntu/gpg
+            state: present
+
+      - name: Add Docker repository
+        apt_repository:
+            repo: 'deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable'
+            state: present
+
+      - name: Install Docker
+        apt:
+            name: docker-ce
+            state: present
+            update_cache: true
+
+      - name: Start and enable Docker service
+        systemd:
+            name: docker
+            state: started
+            enabled: true
+
+      - name: Add OS Login users to docker group
+        user:
+            name: '{{ item }}'
+            groups: docker
+            append: true
+        when: item.startswith('sa_')
+        loop: '{{ ansible_env.USER }}'
+
+      - name: Create Docker network
+        docker_network:
+            name: app-network
+            state: present
+        ignore_errors: true
+
+      - name: Wait for MongoDB disk to be available
+        wait_for:
+            path: '{{ mongodb_disk_device }}'
+            timeout: 300
+        ignore_errors: true
+
+      - name: Check if MongoDB disk is formatted
+        command: blkid {{ mongodb_disk_device }}
+        register: disk_check
+        ignore_errors: true
+
+      - name: Format MongoDB disk if not formatted
+        filesystem:
+            fstype: ext4
+            dev: '{{ mongodb_disk_device }}'
+        when: disk_check.rc != 0
+
+      - name: Create MongoDB data directory
+        file:
+            path: '{{ mongodb_data_dir }}'
+            state: directory
+            mode: '0755'
+
+      - name: Add MongoDB disk to fstab
+        mount:
+            path: '{{ mongodb_data_dir }}'
+            src: '{{ mongodb_disk_device }}'
+            fstype: ext4
+            state: mounted
+            opts: defaults
+
+      - name: Set MongoDB directory permissions
+        file:
+            path: '{{ mongodb_data_dir }}'
+            owner: '1001'
+            group: '1001'
+            mode: '0755'
+            state: directory

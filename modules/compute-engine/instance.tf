@@ -25,17 +25,44 @@ resource "google_compute_instance" "instance" {
     access_config {}
   }
 
-  provisioner "remote-exec" {
-    connection {
-      type        = "ssh"
-      user        = "ubuntu"
-      private_key = file("~/.ssh/id_rsa")
-      host        = self.network_interface[0].access_config[0].nat_ip
-    }
+  metadata_startup_script = <<-EOF
+    #!/bin/bash
+    apt-get update
+    apt-get install -y \
+      apt-transport-https \
+      ca-certificates \
+      curl \
+      gnupg \
+      lsb-release
 
-    # Wait for SSH to become available
-    inline = ["echo 'SSH is ready!'"]
-  }
+    # Add Docker GPG key and repo
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+    echo \
+      "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu \
+      $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+    # Install Docker
+    apt-get update
+    apt-get install -y docker-ce docker-ce-cli containerd.io
+    systemctl start docker
+    systemctl enable docker
+
+    # Format and mount MongoDB disk if not already formatted
+    DISK_DEVICE="/dev/disk/by-id/google-mongodb-data"
+    DATA_DIR="/mnt/mongodb"
+    
+    mkdir -p $DATA_DIR
+    
+    if ! blkid $DISK_DEVICE; then
+      mkfs.ext4 $DISK_DEVICE
+    fi
+    
+    echo "$DISK_DEVICE $DATA_DIR ext4 defaults 0 2" >> /etc/fstab
+    mount -a
+    
+    chown -R 1001:1001 $DATA_DIR
+    chmod 755 $DATA_DIR
+  EOF
 
   tags                    = ["node-app", "http-server", "https-server"]
 }

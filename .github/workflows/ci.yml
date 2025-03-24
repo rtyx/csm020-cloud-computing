@@ -10,43 +10,14 @@ on:
 env:
     REGISTRY: ghcr.io
     IMAGE_NAME: ${{ github.repository }}
+    NODE_VERSION: '20'
+    TERRAFORM_VERSION: '0.14.8'
+    GCP_REGION: europe-west1
+    GCP_ZONE: europe-west1-a
 
 jobs:
-    lint:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: '20'
-                  cache: 'npm'
-
-            - name: Install dependencies
-              run: npm ci
-
-            - name: Run ESLint
-              run: npm run lint
-
-    format:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: '20'
-                  cache: 'npm'
-
-            - name: Install dependencies
-              run: npm ci
-
-            - name: Check code formatting
-              run: npm run format:check
-
-    test:
+    quality:
+        name: Code Quality & Tests
         runs-on: ubuntu-latest
         services:
             mongodb:
@@ -60,16 +31,23 @@ jobs:
                     --health-retries 5
 
         steps:
-            - uses: actions/checkout@v4
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
               with:
-                  node-version: '20'
+                  node-version: ${{ env.NODE_VERSION }}
                   cache: 'npm'
 
             - name: Install dependencies
               run: npm ci
+
+            - name: Run ESLint
+              run: npm run lint
+
+            - name: Check code formatting
+              run: npm run format:check
 
             - name: Run tests
               run: npm test
@@ -80,14 +58,57 @@ jobs:
                   GOOGLE_CLIENT_SECRET: test-client-secret
                   GOOGLE_CALLBACK_URL: http://localhost:3000/api/auth/google/callback
 
-    docker:
-        needs: [lint, format, test]
+    infrastructure:
+        name: Infrastructure
+        needs: [quality]
+        runs-on: ubuntu-latest
+        environment: production
+        env:
+            tf_working_dir: '.'
+            tf_bucket_name: 'csm020-447616-bucket'
+            TF_VAR_project_id: 'csm020-447616'
+            TF_VAR_name: 'csm020-447616'
+            TF_VAR_region: ${{ env.GCP_REGION }}
+            TF_VAR_zone: ${{ env.GCP_ZONE }}
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Authenticate to Google Cloud
+              uses: google-github-actions/auth@v2
+              with:
+                  credentials_json: '${{ secrets.GCP_SA_KEY }}'
+
+            - name: Setup Terraform
+              uses: hashicorp/setup-terraform@v3
+              with:
+                  terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+            - name: Terraform Init
+              run: terraform init -backend-config="bucket=${{ env.tf_bucket_name }}"
+
+            - name: Terraform Validate
+              run: terraform validate
+
+            - name: Terraform Plan
+              id: plan
+              run: terraform plan -out=tfplan
+
+            - name: Terraform Apply
+              if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+              run: terraform apply -auto-approve tfplan
+
+    build:
+        name: Build & Push Image
+        needs: [quality]
         runs-on: ubuntu-latest
         outputs:
             image_tag: ${{ steps.meta.outputs.tags }}
         permissions:
             contents: read
             packages: write
+
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
@@ -95,7 +116,7 @@ jobs:
             - name: Set up Docker Buildx
               uses: docker/setup-buildx-action@v3
 
-            - name: Log into registry ${{ env.REGISTRY }}
+            - name: Log into registry
               uses: docker/login-action@v3
               with:
                   registry: ${{ env.REGISTRY }}
@@ -126,54 +147,17 @@ jobs:
                       HUSKY=0
                       NODE_ENV=production
 
-    terraform:
-        runs-on: ubuntu-latest
-        env:
-            tf_version: '0.14.8'
-            tf_working_dir: '.'
-            tf_bucket_name: 'csm020-447616-bucket'
-            TF_VAR_project_id: 'csm020-447616'
-            TF_VAR_name: 'csm020-447616'
-            TF_VAR_region: 'europe-west1'
-            TF_VAR_zone: 'europe-west1-a'
-        steps:
-            - name: checkout
-              id: checkout_code
-              uses: actions/checkout@v2
-
-            - id: auth
-              uses: google-github-actions/auth@v0
-              with:
-                  credentials_json: '${{ secrets.GCP_SA_KEY }}'
-
-            - name: Store SA credentials to the credentials json file
-              id: sa-config
-              run: |
-                  echo ${{ secrets.GCP_SA_KEY }} > credentials.json
-              shell: bash
-
-            - name: Terraform Init
-              id: tf_init
-              run: terraform init -backend-config="bucket=${{ env.tf_bucket_name }}"
-
-            - name: Terraform Validate
-              id: tf_validate
-              run: terraform validate
-
-            - name: Terraform Plan
-              id: terraform_plan
-              run: terraform plan
-
-            - name: Terraform Apply
-              id: tf_apply
-              run: terraform apply --auto-approve
-
     deploy:
-        needs: docker
+        name: Deploy Application
+        needs: [infrastructure, build]
         runs-on: ubuntu-latest
+        environment:
+            name: production
+            url: https://${{ secrets.PROD_DOMAIN }}
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
         steps:
             - name: Google Auth
-              id: auth
               uses: google-github-actions/auth@v2
               with:
                   credentials_json: '${{ secrets.GCP_SA_KEY }}'
@@ -189,9 +173,10 @@ jobs:
                   chmod 600 ~/.ssh/google_compute_engine
 
             - name: Deploy to VM
+              id: deploy
               run: |
                   # Get the latest image tag (first line from the list of tags)
-                  IMAGE_TAG=$(echo "${{ needs.docker.outputs.image_tag }}" | head -n 1)
+                  IMAGE_TAG=$(echo "${{ needs.build.outputs.image_tag }}" | head -n 1)
                   echo "Using image tag: ${IMAGE_TAG}"
 
                   # Deploy using gcloud compute ssh with IAP
@@ -220,3 +205,9 @@ jobs:
                         -e GOOGLE_CALLBACK_URL='${{ secrets.PROD_GOOGLE_CALLBACK_URL }}' \
                         ${IMAGE_TAG}
                     "
+
+            - name: Verify Deployment
+              run: |
+                  echo "Waiting for application to be ready..."
+                  sleep 30  # Give the application time to start
+                  # Add health check verification here if you have a health endpoint

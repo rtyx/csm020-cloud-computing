@@ -68,8 +68,8 @@ jobs:
             tf_bucket_name: 'csm020-447616-bucket'
             TF_VAR_project_id: 'csm020-447616'
             TF_VAR_name: 'csm020-447616'
-            TF_VAR_region: ${{ env.GCP_REGION }}
-            TF_VAR_zone: ${{ env.GCP_ZONE }}
+            TF_VAR_region: 'europe-west1'
+            TF_VAR_zone: 'europe-west1-a'
 
         steps:
             - name: Checkout repository
@@ -153,7 +153,7 @@ jobs:
         runs-on: ubuntu-latest
         environment:
             name: production
-            url: https://${{ secrets.PROD_DOMAIN }}
+            url: ${{ secrets.PROD_DOMAIN }}
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
         steps:

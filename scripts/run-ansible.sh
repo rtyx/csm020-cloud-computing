@@ -3,26 +3,23 @@
 # Exit on error
 set -e
 
-# Get instance IP
-echo "Getting instance IP..."
-INSTANCE_IP=$(gcloud compute instances describe csm020-447616-instance \
-    --zone=europe-west4-a \
-    --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
+# Get instance IP and SSH user from Terraform output
+echo "Getting instance details from Terraform..."
+INSTANCE_IP=$(terraform output -raw instance_ip)
+SSH_USER=$(terraform output -raw ssh_user)
 
 if [ -z "$INSTANCE_IP" ]; then
-    echo "Error: Could not get instance IP"
+    echo "Error: Could not get instance IP from Terraform output"
+    exit 1
+fi
+
+if [ -z "$SSH_USER" ]; then
+    echo "Error: Could not get SSH user from Terraform output"
     exit 1
 fi
 
 echo "Instance IP: $INSTANCE_IP"
-
-# Check if SSH user is set
-if [ -z "$GCP_SSH_USER" ]; then
-    echo "Error: GCP_SSH_USER environment variable is not set"
-    exit 1
-fi
-
-echo "Using SSH user: $GCP_SSH_USER"
+echo "Using SSH user: $SSH_USER"
 
 # Create SSH directory if it doesn't exist
 mkdir -p /home/runner/.ssh
@@ -37,8 +34,8 @@ fi
 
 # Add SSH key to instance metadata
 echo "Adding SSH key to instance metadata..."
-gcloud compute instances add-metadata csm020-447616-instance \
-    --zone=europe-west4-a \
+gcloud compute instances add-metadata $(terraform output -raw instance) \
+    --zone=$(terraform output -raw zone) \
     --metadata-from-file ssh-keys=/home/runner/.ssh/google_compute_engine.pub
 
 # Create inventory file
@@ -48,7 +45,7 @@ all:
   hosts:
     gcp_instance:
       ansible_host: $INSTANCE_IP
-      ansible_user: $GCP_SSH_USER
+      ansible_user: $SSH_USER
       ansible_ssh_private_key_file: /home/runner/.ssh/google_compute_engine
 EOF
 

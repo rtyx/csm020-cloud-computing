@@ -1,7 +1,7 @@
 #!/bin/bash
 
 PROJECT_ID=$1
-PROJECT_REGION="europe-west1"
+PROJECT_REGION="europe-west4"
 SERVICE_ACCOUNT_NAME="$PROJECT_ID-sa"
 BUCKET_NAME="$PROJECT_ID-bucket"
 

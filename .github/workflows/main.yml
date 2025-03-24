@@ -200,15 +200,27 @@ jobs:
                       --project=${{ env.GCP_PROJECT_ID }} \
                       --no-user-output-enabled \
                       --command="
+                        # Setup MongoDB container
+                        sudo docker stop mongodb || true
+                        sudo docker rm mongodb || true
+                        sudo docker run -d \
+                          --name mongodb \
+                          --network app-network \
+                          --restart unless-stopped \
+                          -v /mnt/mongodb:/data/db \
+                          mongo:6
+
+                        # Setup application container
                         sudo docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \
                         sudo docker pull ${IMAGE_TAG} && \
                         sudo docker stop csm020-app || true && \
                         sudo docker rm csm020-app || true && \
                         sudo docker run -d \
                           --name csm020-app \
+                          --network app-network \
                           --restart unless-stopped \
                           -p 80:3000 \
-                          -e MONGODB_URI='${{ secrets.PROD_MONGODB_URI }}' \
+                          -e MONGODB_URI='mongodb://mongodb:27017/miniwall' \
                           -e JWT_SECRET='${{ secrets.PROD_JWT_SECRET }}' \
                           -e GOOGLE_CLIENT_ID='${{ secrets.PROD_GOOGLE_CLIENT_ID }}' \
                           -e GOOGLE_CLIENT_SECRET='${{ secrets.PROD_GOOGLE_CLIENT_SECRET }}' \

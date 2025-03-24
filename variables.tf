@@ -1,9 +1,3 @@
-variable "credentials" {
-  type        = string
-  description = "Location of the credentials keyfile."
-  default     = "./credentials.json"
-}
-
 variable "project_id" {
   type        = string
   description = "The project ID to host the instance in."

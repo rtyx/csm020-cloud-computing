@@ -25,5 +25,17 @@ resource "google_compute_instance" "instance" {
     access_config {}
   }
 
+  provisioner "remote-exec" {
+    connection {
+      type        = "ssh"
+      user        = "ubuntu"
+      private_key = file("~/.ssh/id_rsa")
+      host        = self.network_interface[0].access_config[0].nat_ip
+    }
+
+    # Wait for SSH to become available
+    inline = ["echo 'SSH is ready!'"]
+  }
+
   tags                    = ["node-app", "http-server", "https-server"]
 }

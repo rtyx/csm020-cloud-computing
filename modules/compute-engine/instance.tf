@@ -5,20 +5,6 @@ resource "google_compute_disk" "mongodb_data" {
   zone = var.zone
 }
 
-resource "google_project_oauth_client" "web_client" {
-  project = "csm020-project"
-  name = "csm020-client"
-  display_name = "OAuth Client for App"
-  redirect_uris = [
-    "http://localhost:3000/api/auth/google/callback",
-    "https://csm020.com/api/auth/google/callback"
-  ]
-  supported_oauth_scopes = [
-    "https://www.googleapis.com/auth/userinfo.email",
-    "https://www.googleapis.com/auth/userinfo.profile"
-  ]
-}
-
 resource "google_compute_instance" "instance" {
   name         = var.name
   machine_type = var.machine_type

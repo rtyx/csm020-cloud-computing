@@ -193,6 +193,7 @@ jobs:
                     gcloud compute ssh ${{ secrets.GCP_VM_NAME }} \
                       --zone=${{ secrets.GCP_ZONE }} \
                       --project=${{ secrets.GCP_PROJECT_ID }} \
+                      --no-user-output-enabled \
                       --command="
                         # Pull the latest image
                         docker login ${{ env.REGISTRY }} -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} && \

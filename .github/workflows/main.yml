@@ -99,9 +99,6 @@ jobs:
               env:
                   TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform-cache
 
-            - name: Install Ansible
-              uses: ./.github/actions/install-ansible
-
             - name: Terraform Init
               run: |
                   terraform init -backend-config="bucket=${{ env.tf_bucket_name }}" -backend-config="credentials=$GOOGLE_APPLICATION_CREDENTIALS"

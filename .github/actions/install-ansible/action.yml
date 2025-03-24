@@ -1,6 +1,0 @@
-name: Install Ansible
-runs:
-    using: composite
-    steps:
-        - run: sudo apt-get update && sudo apt-get install -y ansible
-          shell: bash

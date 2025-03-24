@@ -103,9 +103,7 @@ jobs:
 
             - name: Terraform Apply
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-              run: |
-                  export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/gha-creds-296cd754ac59696a.json"
-                  terraform apply -auto-approve tfplan
+              run: terraform apply -auto-approve tfplan
 
     build:
         name: Build & Push Image

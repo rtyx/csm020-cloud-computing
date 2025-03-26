@@ -4,7 +4,7 @@ import commonjs from '@rollup/plugin-commonjs';
 import json from '@rollup/plugin-json';
 
 export default {
-    input: 'server.js',
+    input: 'src/server.js',
     output: {
         dir: 'dist',
         format: 'es',

@@ -21,7 +21,7 @@ export default {
         'express-validator',
         'jsonwebtoken',
         'passport',
-        'passport-google-oauth20',
+        'passport-jwt',
     ],
     plugins: [
         nodeResolve({

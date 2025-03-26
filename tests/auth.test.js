@@ -1,41 +1,25 @@
 import request from 'supertest';
-import nock from 'nock';
 import app from '../app.js';
 import User from '../models/User.js';
 import users from './fixtures/users.js';
-import { authenticateUser, mockGoogleOAuthError } from './helpers/auth.js';
+import { authenticateUser, mockAuthError } from './helpers/auth.js';
 import './setup.js';
 
-describe('Google OAuth Authentication', () => {
-    beforeEach(() => {
-        // Clear all HTTP mocks
-        nock.cleanAll();
+describe('JWT Authentication', () => {
+    beforeEach(async () => {
+        // Clear the users collection before each test
+        await User.deleteMany({});
     });
 
-    afterAll(() => {
-        nock.restore();
-    });
-
-    it('should successfully authenticate with Google and create a new user', async () => {
+    it('should successfully register a new user', async () => {
         const token = await authenticateUser(app, users.testUser);
         expect(token).toBeTruthy();
 
         // Verify user was created
-        const user = await User.findOne({ googleId: users.testUser.googleId });
+        const user = await User.findOne({ email: users.testUser.email });
         expect(user).toBeTruthy();
         expect(user.email).toBe(users.testUser.email);
         expect(user.displayName).toBe(users.testUser.displayName);
-    });
-
-    it('should handle Google OAuth errors', async () => {
-        mockGoogleOAuthError();
-
-        const response = await request(app)
-            .get('/api/auth/google/callback')
-            .query({ code: 'invalid_code' });
-
-        expect(response.status).toBe(401);
-        expect(response.body).toHaveProperty('msg', 'Authentication failed');
     });
 
     it('should handle existing user login', async () => {
@@ -47,8 +31,32 @@ describe('Google OAuth Authentication', () => {
 
         // Verify user count hasn't increased
         const userCount = await User.countDocuments({
-            googleId: users.existingUser.googleId,
+            email: users.existingUser.email,
         });
         expect(userCount).toBe(1);
+    });
+
+    it('should handle invalid credentials', async () => {
+        const response = await request(app).post('/api/auth/login').send({
+            email: users.testUser.email,
+            password: 'wrongpassword',
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('msg', 'Invalid credentials');
+    });
+
+    it('should handle registration with existing email', async () => {
+        // Create an existing user first
+        await User.create(users.existingUser);
+
+        const response = await request(app).post('/api/auth/register').send({
+            email: users.existingUser.email,
+            password: 'newpassword',
+            displayName: 'New Name',
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('msg', 'User already exists');
     });
 });

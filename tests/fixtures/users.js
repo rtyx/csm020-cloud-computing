@@ -2,27 +2,27 @@ const users = {
     olga: {
         displayName: 'Olga',
         email: 'olga@test.com',
-        googleId: '123456789olga',
+        password: 'password123',
     },
     nick: {
         displayName: 'Nick',
         email: 'nick@test.com',
-        googleId: '123456789nick',
+        password: 'password123',
     },
     mary: {
         displayName: 'Mary',
         email: 'mary@test.com',
-        googleId: '123456789mary',
+        password: 'password123',
     },
     testUser: {
         displayName: 'Test User',
         email: 'test@example.com',
-        googleId: '12345-new',
+        password: 'password123',
     },
     existingUser: {
         displayName: 'Existing User',
         email: 'existing@example.com',
-        googleId: '12345',
+        password: 'password123',
     },
 };
 

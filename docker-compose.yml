@@ -14,8 +14,6 @@ services:
             - PORT=${PORT:-3000}
             - MONGODB_URI=mongodb://mongodb:27017/miniwall
             - JWT_SECRET=${JWT_SECRET:-your-production-secret}
-            - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-            - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
             - SESSION_SECRET=${SESSION_SECRET:-your-session-secret}
         volumes:
             - ./dist:/usr/src/app/dist

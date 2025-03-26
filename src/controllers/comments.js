@@ -1,6 +1,6 @@
 import Comment from '../models/Comment.js';
 import Post from '../models/Post.js';
-import logger from '../utils/logger.js';
+import logger from '../../utils/logger.js';
 
 /**
  * Create a new comment on a post

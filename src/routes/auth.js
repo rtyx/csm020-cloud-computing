@@ -2,7 +2,7 @@ import express from 'express';
 import passport from 'passport';
 import jwt from 'jsonwebtoken';
 import { body, validationResult } from 'express-validator';
-import logger from '../utils/logger.js';
+import logger from '../../utils/logger.js';
 import auth from '../middleware/auth.js';
 import User from '../models/User.js';
 

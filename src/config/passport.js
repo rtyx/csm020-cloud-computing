@@ -1,5 +1,5 @@
 import User from '../models/User.js';
-import logger from '../utils/logger.js';
+import logger from '../../utils/logger.js';
 import { ExtractJwt, Strategy as JwtStrategy } from 'passport-jwt';
 
 export function configurePassport(passport) {

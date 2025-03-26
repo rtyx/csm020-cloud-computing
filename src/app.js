@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import passport from 'passport';
 import connectDB from './config/db.js';
-import logger from './utils/logger.js';
+import logger from '../utils/logger.js';
 import { configurePassport } from './config/passport.js';
 import authRoutes from './routes/auth.js';
 import postsRoutes from './routes/posts.js';

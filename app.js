@@ -1,7 +1,6 @@
 import express from 'express';
 import cors from 'cors';
 import passport from 'passport';
-import session from 'express-session';
 import connectDB from './config/db.js';
 import logger from './utils/logger.js';
 import { configurePassport } from './config/passport.js';
@@ -23,18 +22,8 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Session middleware
-app.use(
-    session({
-        secret: process.env.SESSION_SECRET || 'test-secret',
-        resave: false,
-        saveUninitialized: false,
-    })
-);
-
-// Passport middleware
+// Passport middleware (without session)
 app.use(passport.initialize());
-app.use(passport.session());
 
 // Routes
 app.use('/api/auth', authRoutes);

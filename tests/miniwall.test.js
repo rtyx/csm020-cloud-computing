@@ -1,6 +1,6 @@
 import request from 'supertest';
 import nock from 'nock';
-import app from '../app.js';
+import app from '../src/app.js';
 import users from './fixtures/users.js';
 import { authenticateUser, authRequest } from './helpers/auth.js';
 import './setup.js';

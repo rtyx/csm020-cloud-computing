@@ -1,41 +1,40 @@
 import request from 'supertest';
-import nock from 'nock';
 import logger from '../../utils/logger.js';
 
 /**
- * Mock Google OAuth endpoints and authenticate a user
+ * Authenticate a user using JWT
  * @param {object} app - Express app instance
  * @param {object} userData - User data for authentication
  * @returns {Promise<string>} JWT token
  */
 export async function authenticateUser(app, userData) {
     try {
-        const accessToken = `mock_access_token_${userData.googleId}`;
-
-        // Mock Google OAuth token endpoint
-        nock('https://www.googleapis.com').post('/oauth2/v4/token').reply(200, {
-            access_token: accessToken,
-            token_type: 'Bearer',
-            expires_in: 3600,
-        });
-
-        // Mock Google userinfo endpoint
-        nock('https://www.googleapis.com')
-            .get('/oauth2/v3/userinfo')
-            .query({ access_token: accessToken })
-            .reply(200, {
-                sub: userData.googleId,
+        // First, try to register the user
+        const registerResponse = await request(app)
+            .post('/api/auth/register')
+            .send({
                 email: userData.email,
-                email_verified: true,
-                name: userData.displayName,
+                password: userData.password,
+                displayName: userData.displayName,
             });
 
-        // Simulate OAuth callback
-        const response = await request(app)
-            .get('/api/auth/google/callback')
-            .query({ code: `mock_auth_code_${userData.googleId}` });
+        // If registration fails with "User already exists", try to login
+        if (
+            registerResponse.status === 400 &&
+            registerResponse.body.msg === 'User already exists'
+        ) {
+            const loginResponse = await request(app)
+                .post('/api/auth/login')
+                .send({
+                    email: userData.email,
+                    password: userData.password,
+                });
 
-        return response.body.token;
+            return loginResponse.body.token;
+        }
+
+        // If registration was successful, return the token
+        return registerResponse.body.token;
     } catch (err) {
         logger.error(`Error authenticating ${userData.displayName}:`, err);
         throw err;
@@ -43,13 +42,11 @@ export async function authenticateUser(app, userData) {
 }
 
 /**
- * Mock Google OAuth error response
+ * Mock authentication error
  */
-export function mockGoogleOAuthError() {
-    nock('https://www.googleapis.com').post('/oauth2/v4/token').reply(400, {
-        error: 'invalid_grant',
-        error_description: 'Invalid authorization code',
-    });
+export function mockAuthError() {
+    // No need to mock anything for JWT authentication
+    // This function is kept for compatibility with existing tests
 }
 
 /**

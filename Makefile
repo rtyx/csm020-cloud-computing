@@ -5,6 +5,7 @@ all: build
 
 # Build the application
 build:
+	npm run build
 	docker compose build
 
 # Start the application in detached mode

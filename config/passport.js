@@ -1,50 +1,29 @@
 import User from '../models/User.js';
 import logger from '../utils/logger.js';
-import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+import { ExtractJwt, Strategy as JwtStrategy } from 'passport-jwt';
 
 export function configurePassport(passport) {
+    // JWT Strategy
     passport.use(
-        new GoogleStrategy(
+        new JwtStrategy(
             {
-                clientID: process.env.GOOGLE_CLIENT_ID || 'test-client-id',
-                clientSecret:
-                    process.env.GOOGLE_CLIENT_SECRET || 'test-client-secret',
-                callbackURL:
-                    process.env.GOOGLE_CALLBACK_URL ||
-                    '/api/auth/google/callback',
+                jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+                secretOrKey: process.env.JWT_SECRET || 'test-secret',
             },
-            async (accessToken, refreshToken, profile, done) => {
+            async (payload, done) => {
                 try {
-                    let user = await User.findOne({ googleId: profile.id });
-
-                    if (!user) {
-                        user = await User.create({
-                            googleId: profile.id,
-                            displayName: profile.displayName,
-                            email: profile.emails[0].value,
-                        });
+                    const user = await User.findOne({
+                        email: payload.user.email,
+                    });
+                    if (user) {
+                        return done(null, user);
                     }
-
-                    done(null, user);
+                    return done(null, false);
                 } catch (err) {
-                    logger.error(err);
-                    done(err, null);
+                    logger.error('JWT Strategy error:', err);
+                    return done(err, false);
                 }
             }
         )
     );
-
-    passport.serializeUser((user, done) => {
-        done(null, user.id);
-    });
-
-    passport.deserializeUser(async (id, done) => {
-        try {
-            const user = await User.findById(id);
-            done(null, user);
-        } catch (err) {
-            logger.error(err);
-            done(err, null);
-        }
-    });
 }

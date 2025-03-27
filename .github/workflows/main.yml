@@ -181,10 +181,23 @@ jobs:
                   # Start the services
                   docker-compose up -d
 
-                  # Wait for the application to be ready
+                  # Add a max attempt count
+                  MAX_RETRIES=10
+                  RETRY_COUNT=0
+
                   echo "Waiting for application to be ready..."
-                  until curl -f http://localhost:3000/api/health; do
-                    echo "Waiting for application..."
+                  until curl -f http://localhost:3000/api/health
+                  do
+                    # Stop if we exceed the max tries
+                    if [ $RETRY_COUNT -ge $MAX_RETRIES ]; then
+                      echo "Application failed to start after $MAX_RETRIES attempts"
+                      # Dump logs for debugging
+                      docker-compose logs app
+                      exit 1
+                    fi
+
+                    RETRY_COUNT=$((RETRY_COUNT + 1))
+                    echo "Waiting for application (attempt $RETRY_COUNT/$MAX_RETRIES)..."
                     sleep 2
                   done
                   echo "Application is ready!"
@@ -195,6 +208,12 @@ jobs:
                   # Cleanup
                   docker-compose down
 
+              # If the test fails, let's see the container logs.
+            - name: Show logs on failure
+              if: failure()
+              run: docker-compose logs
+
+              # Push the image to the registry
             - name: Push Docker image
               if: github.event_name != 'pull_request'
               uses: docker/build-push-action@v5

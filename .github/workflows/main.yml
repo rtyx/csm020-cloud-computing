@@ -176,17 +176,13 @@ jobs:
                   IMAGE_TAG=$(echo "${{ steps.meta.outputs.tags }}" | head -n 1)
                   echo "Testing image: ${IMAGE_TAG}"
 
-                  # Create a network for the containers
-                  docker network create test-network || true
+                  # Set environment variables for docker-compose
+                  export IMAGE_TAG=${IMAGE_TAG}
+                  export MONGODB_URI=mongodb://mongodb:27017/miniwall
+                  export JWT_SECRET=test-secret
 
-                  # Run the application
-                  docker run -d \
-                    --name test-app \
-                    --network test-network \
-                    -p 3000:3000 \
-                    -e MONGODB_URI='mongodb://mongodb:27017/miniwall' \
-                    -e JWT_SECRET='test-secret' \
-                    ${IMAGE_TAG}
+                  # Start the services
+                  docker-compose up -d
 
                   # Wait for the application to be ready
                   echo "Waiting for application to be ready..."
@@ -197,17 +193,10 @@ jobs:
                   echo "Application is ready!"
 
                   # Run Postman tests
-                  npm ci
                   npm run test:postman
-                  env:
-                    BASE_URL: http://localhost:3000
-                    MONGODB_URI: mongodb://mongodb:27017/miniwall
-                    JWT_SECRET: test-secret
 
                   # Cleanup
-                  docker stop test-app || true
-                  docker rm test-app || true
-                  docker network rm test-network || true
+                  docker-compose down
 
             - name: Push Docker image
               if: github.event_name != 'pull_request'

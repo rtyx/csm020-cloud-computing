@@ -14,7 +14,6 @@ const registerValidation = [
     body('password')
         .isLength({ min: 6 })
         .withMessage('Password must be at least 6 characters long'),
-    body('displayName').notEmpty().withMessage('Display name is required'),
 ];
 
 const loginValidation = [
@@ -54,7 +53,6 @@ router.post('/register', registerValidation, async (req, res) => {
         user = new User({
             email,
             password,
-            displayName,
         });
 
         await user.save();

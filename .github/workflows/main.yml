@@ -340,4 +340,12 @@ jobs:
 
                   # Run Postman tests against production
                   echo "Running Postman tests against production environment..."
-                  npx newman run postman/collections/MiniWall.postman_collection.json -e postman/environments/MiniWall.postman_environment.json --verbose --env-var base_url="http://${INSTANCE_IP}:80"
+                  npx newman run postman/collections/MiniWall.postman_collection.json -e postman/environments/MiniWall.postman_environment.json --verbose --env-var base_url="http://${INSTANCE_IP}"
+
+                  # If previous step fails, let's see the container logs.
+            - name: Show logs on failure
+              if: failure()
+              run: |
+                  gcloud compute ssh ${{ env.GCP_INSTANCE }} \
+                    --zone=${{ env.GCP_ZONE }} \
+                    --command="sudo docker logs csm020-app" || true

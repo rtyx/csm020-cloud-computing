@@ -200,27 +200,12 @@ jobs:
                   # Create a network for the containers
                   docker network create test-network || true
 
-                  # Run MongoDB
-                  docker run -d \
-                    --name test-mongodb \
-                    --network test-network \
-                    -p 27017:27017 \
-                    mongo:6
-
-                  # Wait for MongoDB to be ready
-                  echo "Waiting for MongoDB to be ready..."
-                  until docker exec test-mongodb mongosh --eval "db.runCommand('ping').ok" --quiet; do
-                    echo "Waiting for MongoDB..."
-                    sleep 2
-                  done
-                  echo "MongoDB is ready!"
-
                   # Run the application
                   docker run -d \
                     --name test-app \
                     --network test-network \
                     -p 3000:3000 \
-                    -e MONGODB_URI='mongodb://test-mongodb:27017/miniwall' \
+                    -e MONGODB_URI='mongodb://mongodb:27017/miniwall' \
                     -e JWT_SECRET='test-secret' \
                     ${IMAGE_TAG}
 
@@ -237,12 +222,12 @@ jobs:
                   npm run test:postman
                   env:
                     BASE_URL: http://localhost:3000
-                    MONGODB_URI: mongodb://test-mongodb:27017/miniwall
+                    MONGODB_URI: mongodb://mongodb:27017/miniwall
                     JWT_SECRET: test-secret
 
                   # Cleanup
-                  docker stop test-app test-mongodb || true
-                  docker rm test-app test-mongodb || true
+                  docker stop test-app || true
+                  docker rm test-app || true
                   docker network rm test-network || true
 
     deploy:

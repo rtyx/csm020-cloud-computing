@@ -173,13 +173,37 @@ jobs:
                   IMAGE_TAG=$(echo "${{ steps.meta.outputs.tags }}" | head -n 1)
                   echo "Testing image: ${IMAGE_TAG}"
 
-                  # Set environment variables for docker-compose
-                  export IMAGE_TAG=${IMAGE_TAG}
-                  export MONGODB_URI=mongodb://mongodb:27017/miniwall
-                  export JWT_SECRET=test-secret
+                  # Create a temporary docker-compose file for testing
+                  cat > docker-compose.test.yml << EOF
+                  services:
+                    app:
+                      image: ${IMAGE_TAG}
+                      ports:
+                        - "3000:3000"
+                      environment:
+                        - MONGODB_URI=mongodb://mongodb:27017/miniwall
+                        - JWT_SECRET=test-secret
+                      depends_on:
+                        - mongodb
+                      healthcheck:
+                        test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+                        interval: 30s
+                        timeout: 10s
+                        retries: 3
 
-                  # Start the services
-                  docker-compose up -d
+                    mongodb:
+                      image: mongo:6
+                      ports:
+                        - "27017:27017"
+                      healthcheck:
+                        test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+                        interval: 30s
+                        timeout: 10s
+                        retries: 3
+                  EOF
+
+                  # Start the services using the test compose file
+                  docker-compose -f docker-compose.test.yml up -d
 
                   # Add a max attempt count
                   MAX_RETRIES=10
@@ -192,7 +216,7 @@ jobs:
                     if [ $RETRY_COUNT -ge $MAX_RETRIES ]; then
                       echo "Application failed to start after $MAX_RETRIES attempts"
                       # Dump logs for debugging
-                      docker-compose logs app
+                      docker-compose -f docker-compose.test.yml logs app
                       exit 1
                     fi
 
@@ -206,12 +230,12 @@ jobs:
                   npm run test:postman
 
                   # Cleanup
-                  docker-compose down
+                  docker-compose -f docker-compose.test.yml down
 
               # If the test fails, let's see the container logs.
             - name: Show logs on failure
               if: failure()
-              run: docker-compose logs
+              run: docker-compose -f docker-compose.test.yml logs
 
               # Push the image to the registry
             - name: Push Docker image

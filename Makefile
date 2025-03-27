@@ -1,4 +1,4 @@
-.PHONY: test clean logs ps down up build test-setup
+.PHONY: test clean logs ps down up build test-setup postman
 
 # Default target
 all: build
@@ -24,10 +24,18 @@ logs:
 ps:
 	docker compose ps
 
+postman:
+	make clean
+	-make up || true
+	@echo "Waiting for server to be ready..."
+	@echo "Running Postman tests..."
+	npm run test:postman
+	@echo "Tests completed. Check logs for details."
+
 # Clean up volumes and containers
 clean:
 	docker compose down
-	docker volume rm $$(docker volume ls -q | grep miniwall) 2>/dev/null || true
+	docker volume rm $$(docker volume ls -q | grep mongodb_data) 2>/dev/null || true
 
 # Setup test environment
 test-setup:

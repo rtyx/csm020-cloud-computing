@@ -26,16 +26,16 @@ router.post('/', auth, validatePost, handleValidationErrors, createPost);
 /**
  * @route   GET /api/posts
  * @desc    Get all posts
- * @access  Public
+ * @access  Private
  */
-router.get('/', getPosts);
+router.get('/', auth, getPosts);
 
 /**
  * @route   GET /api/posts/:id
  * @desc    Get a single post by ID
- * @access  Public
+ * @access  Private
  */
-router.get('/:id', validatePostId, handleValidationErrors, getPost);
+router.get('/:id', auth, validatePostId, handleValidationErrors, getPost);
 
 /**
  * @route   PUT /api/posts/:id

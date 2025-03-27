@@ -1,99 +1,229 @@
-# MiniWall RESTful API - Cloud Computing Coursework
+# MiniWall - Cloud Computing Coursework (CSM020)
 
-## Module: CSM020 - Cloud Computing
+This is a coursework project for the Cloud Computing module (CSM020) at the University of London. MiniWall is a social media wall API where users can post their thoughts, views, or criticisms for everyone to see while other users can browse and interact by providing comments and likes.
 
-**Coursework:** January to March 2025 study session  
-**Submission Deadline:** 31st of March 2025, 13:00 BST
+## Features
 
-### Coursework Overview
+- User Authentication using OAuth and JWT
+- CRUD operations for posts and comments
+- Like functionality for posts
+- Post ranking based on likes and chronological order
+- Input validation and security measures
+- MongoDB database integration
+- Docker containerization
+- GCP deployment
 
-The goal of this coursework is to apply cloud computing concepts, software development methods, and frameworks to develop a **Cloud Software as a Service (SaaS) API**. The project requires the installation, development, and testing of a Cloud SaaS API called **MiniWall**.
+## Project Structure
 
-### MiniWall Overview
+```
+.
+├── src/                    # Source code
+│   ├── controllers/        # Request handlers
+│   ├── models/             # Database models
+│   ├── routes/             # API routes
+│   ├── middleware/         # Custom middleware
+│   ├── config/             # Configuration files
+│   ├── app.js              # Express application setup
+│   └── server.js           # Application entry point
+├── tests/                  # Test files
+├── postman/                # Postman collections and environments
+├── modules/                # Terraform modules
+│   ├── vpc/                # VPC network configuration
+│   └── compute-engine/     # Compute Engine instances
+└── scripts/                # Utility scripts
+```
 
-MiniWall is a **RESTful API** that allows users to post their thoughts, views, or criticisms publicly, while other users can browse and interact by commenting and liking posts. The implementation should be done using **Node.js** with a **MongoDB** database and should include authentication using **OAuth**.
+## Prerequisites
 
-### Features and Functionalities
+- Node.js (v18 or higher)
+- Docker and Docker Compose
+- Google Cloud SDK
+- Terraform
+- Make
+- MongoDB
 
-- **User Authentication**:
-    - OAuth protocol for secure access.
-    - JWT-based authentication for API interactions.
-- **Post Management**:
-    - Create, Read, Update, and Delete (CRUD) functionalities.
-    - Each post includes an ID, title, timestamp, owner, and description.
-- **User Interaction**:
-    - Users can comment on or like posts.
-    - Posts are ranked based on the number of likes.
-    - Owners cannot like or comment on their posts.
-- **API Validations**:
-    - Input validation for text fields (e.g., character limits, email validation).
-    - Secure password storage using hashing.
+## Getting Started
 
-### Coursework Phases
+1. Clone the repository:
 
-#### **Phase A: Setup and Installation (5 Marks)**
+    ```bash
+    git clone https://github.com/yourusername/csm020-cloud-computing-jan-2025-rtyx.git
+    cd csm020-cloud-computing-jan-2025-rtyx
+    ```
 
-- Install necessary Node.js libraries.
-- Run the API locally and provide endpoint URLs.
-- Document the setup and folder structure.
+2. Install dependencies:
 
-#### **Phase B: Authentication and Verification (15 Marks)**
+    ```bash
+    npm install
+    ```
 
-- Implement OAuth for user authentication.
-- Ensure only authorized users can post, comment, or like.
-- Validate all user input and access control mechanisms.
+3. Set up environment variables:
+    ```bash
+    cp .env.example .env
+    ```
+    Edit `.env` with your configuration values.
 
-#### **Phase C: RESTful API Development (30 Marks)**
+## Development
 
-- Implement CRUD functionalities for posts and comments.
-- Maintain chronological order and ranking of posts.
-- Document API endpoints with usage examples.
+### Running Locally
 
-#### **Phase D: Testing (10 Marks)**
+1. Start the development server:
 
-- Develop test cases using **Postman/Python**.
-- Example test cases include user registration, authentication, and interactions with posts.
-- Provide appropriate test descriptions and screenshots.
+    ```bash
+    npm run dev
+    ```
 
-#### **Phase E: Deployment to Google Cloud Platform (5 Marks)**
+    This will start the server with hot-reload enabled.
 
-- Deploy the project to a **GCP VM using Docker**.
-- Provide deployment commands and screenshots.
+2. Build the project:
 
-#### **Phase F: Technical Report (15 Marks)**
+    ```bash
+    npm run build
+    ```
 
-- Document implementation details, database schema, API resources, and test results.
-- Include references for any external code used.
+3. Run tests:
+    ```bash
+    npm test
+    ```
 
-#### **Phase G: Code Quality and Documentation (20 Marks)**
+### Docker Development
 
-- Ensure readable, well-structured, and well-commented code.
-- Maintain proper database models and code flow.
+1. Build and start containers:
 
-### Submission Guidelines
+    ```bash
+    docker-compose up --build
+    ```
 
-- **GitHub Repository**: Upload your code to the assigned GitHub Classroom repository: [GitHub Classroom Link]().
-- **Final Submission on Codio**:
-    - Clone your GitHub repository to Codio using:
-        ```sh
-        git clone YOUR_GITHUBCLASSROOM_REPO_LINK
-        ```
-    - Provide credentials (GitHub personal access token required).
-- **Final Submission Requirements**:
-    - A **GitHub repository** with complete source code and development history.
-    - A **technical report (3000 words)** detailing the implementation and test results.
+2. Run tests in Docker:
+    ```bash
+    docker-compose -f docker-compose.test.yml up --build
+    ```
 
-### Assessment Criteria
+### Make Commands
 
-Refer to **Appendix C** of the Programme Regulations for detailed assessment criteria.
+The project includes a Makefile with useful commands for development and deployment:
 
-### Academic Integrity
+```bash
+# Build the application
+make build
 
-- Plagiarism is strictly prohibited and will result in severe penalties.
-- Ensure all work is original and properly referenced.
+# Start the application in detached mode
+make up
 
-For further details, refer to the [University Guidelines on Academic Integrity](https://learn.london.ac.uk/mod/page/view.php?id=3214).
+# Stop the application
+make down
 
----
+# Show container logs
+make logs
 
-**Ensure your final submission includes all necessary files and documentation before the deadline.**
+# Show container status
+make ps
+
+# Clean up volumes and containers
+make clean
+
+# Setup test environment
+make test-setup
+
+# Run tests in Docker environment
+make test
+
+# Run Postman tests
+make postman
+
+# Show all available commands
+make help
+```
+
+These commands simplify common development tasks and ensure consistent execution across different environments.
+
+## Testing
+
+The project includes comprehensive test cases covering:
+
+- User registration and authentication
+- Post creation and management
+- Comment functionality
+- Like functionality
+- Post ranking and ordering
+- Authorization rules
+
+Run tests using:
+
+- `npm test` - Run all tests
+- `npm run test:watch` - Run tests in watch mode
+- `npm run test:coverage` - Generate test coverage report
+- `npm run test:postman` - Run Postman test collection
+
+## Code Quality
+
+- Format code: `npm run format`
+- Check formatting: `npm run format:check`
+- Lint code: `npm run lint`
+- Fix linting issues: `npm run lint:fix`
+
+## Infrastructure
+
+The project uses Terraform for infrastructure as code. The infrastructure is organized into modules:
+
+- VPC: Network configuration for secure networking
+- Compute Engine: VM instances for running the application
+
+### Deploying Infrastructure
+
+1. Initialize Terraform:
+
+    ```bash
+    terraform init
+    ```
+
+2. Plan changes:
+
+    ```bash
+    terraform plan
+    ```
+
+3. Apply changes:
+    ```bash
+    terraform apply
+    ```
+
+This will create:
+
+- A VPC network with appropriate firewall rules
+- A Compute Engine instance running the application in a Docker container
+
+## CI/CD
+
+The project uses GitHub Actions for continuous integration and deployment. The workflow includes:
+
+- Running tests
+- Linting and formatting checks
+- Building Docker images
+- Deploying to GCP
+
+## API Documentation
+
+API documentation is available in the Postman collection located in `postman/collections/`. The collection includes examples for all required endpoints:
+
+- User registration and authentication
+- Post creation and management
+- Comment functionality
+- Like functionality
+- Post retrieval with sorting
+
+## Coursework Requirements
+
+This project is part of the Cloud Computing module (CSM020) coursework. It implements all required phases:
+
+- Phase A: Project setup and installation
+- Phase B: Authentication and verification
+- Phase C: RESTful API development
+- Phase D: Testing cases
+- Phase E: GCP deployment
+- Phase F: Technical documentation
+- Phase G: Code quality
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.

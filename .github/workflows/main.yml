@@ -173,34 +173,8 @@ jobs:
                   IMAGE_TAG=$(echo "${{ steps.meta.outputs.tags }}" | head -n 1)
                   echo "Testing image: ${IMAGE_TAG}"
 
-                  # Create a temporary docker-compose file for testing
-                  cat > docker-compose.test.yml << EOF
-                  services:
-                    app:
-                      image: ${IMAGE_TAG}
-                      ports:
-                        - "3000:3000"
-                      environment:
-                        - MONGODB_URI=mongodb://mongodb:27017/miniwall
-                        - JWT_SECRET=test-secret
-                      depends_on:
-                        - mongodb
-                      healthcheck:
-                        test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
-                        interval: 30s
-                        timeout: 10s
-                        retries: 3
-
-                    mongodb:
-                      image: mongo:6
-                      ports:
-                        - "27017:27017"
-                      healthcheck:
-                        test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-                        interval: 30s
-                        timeout: 10s
-                        retries: 3
-                  EOF
+                  # Export the image tag for docker-compose
+                  export IMAGE_TAG=${IMAGE_TAG}
 
                   # Start the services using the test compose file
                   docker-compose -f docker-compose.test.yml up -d

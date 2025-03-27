@@ -337,3 +337,11 @@ jobs:
 
                   echo "Attempting health check..."
                   curl -v -f http://${INSTANCE_IP}:80/api/health || exit 1
+
+                  # Set up Postman environment for production
+                  echo "Setting up Postman environment for production..."
+                  sed "s/{{INSTANCE_IP}}/${INSTANCE_IP}/g" postman/environments/production.template.json > postman/environments/production.json
+
+                  # Run Postman tests against production
+                  echo "Running Postman tests against production environment..."
+                  npm run test:postman -- -e postman/environments/production.json

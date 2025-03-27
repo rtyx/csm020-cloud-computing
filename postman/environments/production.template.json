@@ -1,0 +1,48 @@
+{
+    "id": "production",
+    "name": "MiniWall Production Environment",
+    "values": [
+        {
+            "key": "base_url",
+            "value": "http://{{INSTANCE_IP}}:80",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "olga_token",
+            "value": "",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "nick_token",
+            "value": "",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "mary_token",
+            "value": "",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "mary_post_id",
+            "value": "",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "nick_post_id",
+            "value": "",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "olga_post_id",
+            "value": "",
+            "type": "default",
+            "enabled": true
+        }
+    ]
+}

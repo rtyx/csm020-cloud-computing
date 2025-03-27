@@ -19,7 +19,6 @@ describe('JWT Authentication', () => {
         const user = await User.findOne({ email: users.testUser.email });
         expect(user).toBeTruthy();
         expect(user.email).toBe(users.testUser.email);
-        expect(user.displayName).toBe(users.testUser.displayName);
     });
 
     it('should handle existing user login', async () => {

@@ -160,9 +160,94 @@ jobs:
                       HUSKY=0
                       NODE_ENV=production
 
+    test-image:
+        name: Test Docker Image
+        needs: [build]
+        runs-on: ubuntu-latest
+        services:
+            mongodb:
+                image: mongo:latest
+                ports:
+                    - 27017:27017
+                options: >-
+                    --health-cmd "mongosh --eval 'db.runCommand(\"ping\").ok' --quiet"
+                    --health-interval 10s
+                    --health-timeout 10s
+                    --health-retries 5
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 1
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v3
+
+            - name: Log into registry
+              uses: docker/login-action@v3
+              with:
+                  registry: ${{ env.REGISTRY }}
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Pull and run the image
+              run: |
+                  # Get the latest image tag
+                  IMAGE_TAG=$(echo "${{ needs.build.outputs.image_tag }}" | head -n 1)
+                  echo "Testing image: ${IMAGE_TAG}"
+
+                  # Create a network for the containers
+                  docker network create test-network || true
+
+                  # Run MongoDB
+                  docker run -d \
+                    --name test-mongodb \
+                    --network test-network \
+                    -p 27017:27017 \
+                    mongo:6
+
+                  # Wait for MongoDB to be ready
+                  echo "Waiting for MongoDB to be ready..."
+                  until docker exec test-mongodb mongosh --eval "db.runCommand('ping').ok" --quiet; do
+                    echo "Waiting for MongoDB..."
+                    sleep 2
+                  done
+                  echo "MongoDB is ready!"
+
+                  # Run the application
+                  docker run -d \
+                    --name test-app \
+                    --network test-network \
+                    -p 3000:3000 \
+                    -e MONGODB_URI='mongodb://test-mongodb:27017/miniwall' \
+                    -e JWT_SECRET='test-secret' \
+                    ${IMAGE_TAG}
+
+                  # Wait for the application to be ready
+                  echo "Waiting for application to be ready..."
+                  until curl -f http://localhost:3000/api/health; do
+                    echo "Waiting for application..."
+                    sleep 2
+                  done
+                  echo "Application is ready!"
+
+                  # Run Postman tests
+                  npm ci
+                  npm run test:postman
+                  env:
+                    BASE_URL: http://localhost:3000
+                    MONGODB_URI: mongodb://test-mongodb:27017/miniwall
+                    JWT_SECRET: test-secret
+
+                  # Cleanup
+                  docker stop test-app test-mongodb || true
+                  docker rm test-app test-mongodb || true
+                  docker network rm test-network || true
+
     deploy:
         name: Deploy Application
-        needs: [infrastructure, build]
+        needs: [infrastructure, build, test-image]
         runs-on: ubuntu-latest
         environment: production
 
@@ -236,9 +321,6 @@ jobs:
                           -p 80:3000 \
                           -e MONGODB_URI='mongodb://mongodb:27017/miniwall' \
                           -e JWT_SECRET='${{ secrets.PROD_JWT_SECRET }}' \
-                          -e GOOGLE_CLIENT_ID='${{ secrets.PROD_GOOGLE_CLIENT_ID }}' \
-                          -e GOOGLE_CLIENT_SECRET='${{ secrets.PROD_GOOGLE_CLIENT_SECRET }}' \
-                          -e GOOGLE_CALLBACK_URL='${{ secrets.PROD_GOOGLE_CALLBACK_URL }}' \
                           ${IMAGE_TAG}
                       " && break
 
@@ -248,7 +330,7 @@ jobs:
                   done
 
                   if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
-                    echo "Failed to connect after $MAX_RETRIES attempts"
+                    echo "Failed to deploy after $MAX_RETRIES attempts"
                     exit 1
                   fi
 

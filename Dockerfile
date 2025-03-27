@@ -18,8 +18,11 @@ RUN npm ci
 # Copy app source
 COPY . .
 
-# Build the application
-RUN npm run build
+# Build the application with debugging
+RUN npm run build && \
+    ls -la dist && \
+    echo "Build completed. Contents of dist directory:" && \
+    ls -la dist/
 
 # Production stage
 FROM node:20-slim AS production
@@ -40,6 +43,10 @@ RUN npm ci --omit=dev --ignore-scripts
 
 # Copy built application from builder stage
 COPY --from=builder /usr/src/app/dist ./dist
+
+# Debug: List contents of dist directory
+RUN echo "Contents of dist directory in production:" && \
+    ls -la dist/
 
 # Expose port
 EXPOSE 3000

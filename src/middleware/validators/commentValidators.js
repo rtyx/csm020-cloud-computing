@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 
 // Validation for comment ID parameter
 export const validateCommentId = [
-    param('id')
+    param('commentId')
         .custom((value) => mongoose.Types.ObjectId.isValid(value))
         .withMessage('Invalid comment ID format'),
 ];

@@ -2,7 +2,7 @@ import request from 'supertest';
 import app from '../src/app.js';
 import User from '../src/models/User.js';
 import users from './fixtures/users.js';
-import { authenticateUser, mockAuthError } from './helpers/auth.js';
+import { authenticateUser } from './helpers/auth.js';
 import './setup.js';
 
 describe('JWT Authentication', () => {

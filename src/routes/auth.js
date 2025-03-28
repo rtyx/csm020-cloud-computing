@@ -1,25 +1,16 @@
 import express from 'express';
 import passport from 'passport';
 import jwt from 'jsonwebtoken';
-import { body, validationResult } from 'express-validator';
+import { validationResult } from 'express-validator';
 import logger from '../../utils/logger.js';
 import auth from '../middleware/auth.js';
 import User from '../models/User.js';
+import {
+    registerValidation,
+    loginValidation,
+} from '../middleware/validators/authValidators.js';
 
 const router = express.Router();
-
-// Validation middleware
-const registerValidation = [
-    body('email').isEmail().withMessage('Please enter a valid email'),
-    body('password')
-        .isLength({ min: 6 })
-        .withMessage('Password must be at least 6 characters long'),
-];
-
-const loginValidation = [
-    body('email').isEmail().withMessage('Please enter a valid email'),
-    body('password').notEmpty().withMessage('Password is required'),
-];
 
 /**
  * @route   GET /api/auth/current

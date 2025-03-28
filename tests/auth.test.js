@@ -4,6 +4,7 @@ import User from '../src/models/User.js';
 import users from './fixtures/users.js';
 import { authenticateUser } from './helpers/auth.js';
 import './setup.js';
+import jwt from 'jsonwebtoken';
 
 describe('JWT Authentication', () => {
     beforeEach(async () => {
@@ -57,5 +58,94 @@ describe('JWT Authentication', () => {
 
         expect(response.status).toBe(400);
         expect(response.body).toHaveProperty('msg', 'User already exists');
+    });
+
+    // Password validation tests
+    it('should reject registration with too short password', async () => {
+        const response = await request(app).post('/api/auth/register').send({
+            email: 'test@example.com',
+            password: '123', // Too short
+            displayName: 'Test User',
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('errors');
+        expect(response.body.errors[0]).toHaveProperty(
+            'msg',
+            'Password must be at least 6 characters long'
+        );
+    });
+
+    it('should reject registration with missing password', async () => {
+        const response = await request(app).post('/api/auth/register').send({
+            email: 'test@example.com',
+            displayName: 'Test User',
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('errors');
+        expect(response.body.errors[0]).toHaveProperty(
+            'msg',
+            'Password must be at least 6 characters long'
+        );
+    });
+
+    it('should reject registration with missing email', async () => {
+        const response = await request(app).post('/api/auth/register').send({
+            password: 'password123',
+            displayName: 'Test User',
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('errors');
+        expect(response.body.errors[0]).toHaveProperty(
+            'msg',
+            'Please enter a valid email'
+        );
+    });
+
+    // Token validation tests
+    it('should reject access with malformed token', async () => {
+        const response = await request(app)
+            .get('/api/posts')
+            .set('Authorization', 'Bearer malformed-token');
+
+        expect(response.status).toBe(401);
+        expect(response.body).toHaveProperty('msg', 'Invalid token format');
+    });
+
+    it('should reject access with expired token', async () => {
+        // Create an expired token
+        const expiredToken = jwt.sign(
+            {
+                user: {
+                    id: '123',
+                    email: 'test@example.com',
+                },
+                exp: Math.floor(Date.now() / 1000) - 1, // Token that expired 1 second ago
+            },
+            process.env.JWT_SECRET || 'test-secret'
+        );
+
+        const response = await request(app)
+            .get('/api/posts')
+            .set('Authorization', `Bearer ${expiredToken}`);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toHaveProperty('msg', 'Token has expired');
+    });
+
+    it('should reject access with invalid token signature', async () => {
+        // Create a valid token and modify its signature
+        const token = await authenticateUser(app, users.testUser);
+        const [header, payload, signature] = token.split('.');
+        const modifiedToken = `${header}.${payload}.invalid_signature`;
+
+        const response = await request(app)
+            .get('/api/posts')
+            .set('Authorization', `Bearer ${modifiedToken}`);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toHaveProperty('msg', 'Invalid token format');
     });
 });

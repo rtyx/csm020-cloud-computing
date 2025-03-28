@@ -16,12 +16,6 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: false,
     },
-    googleId: {
-        type: String,
-        sparse: true,
-        unique: true,
-        index: true,
-    },
     firstName: String,
     lastName: String,
     createdAt: {

@@ -1,5 +1,4 @@
 import request from 'supertest';
-import nock from 'nock';
 import app from '../src/app.js';
 import users from './fixtures/users.js';
 import { authenticateUser, authRequest } from './helpers/auth.js';
@@ -10,19 +9,12 @@ describe('MiniWall API Integration Tests', () => {
     const posts = {};
 
     beforeAll(async () => {
-        // Clear all HTTP mocks
-        nock.cleanAll();
-
         // Authenticate users and get tokens
         for (const [key, userData] of Object.entries(users)) {
             if (['olga', 'nick', 'mary'].includes(key)) {
                 tokens[key] = await authenticateUser(app, userData);
             }
         }
-    });
-
-    afterAll(() => {
-        nock.restore();
     });
 
     // TC 3: Unauthorized access

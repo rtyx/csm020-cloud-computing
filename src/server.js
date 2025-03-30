@@ -18,4 +18,5 @@ connectDB()
 // Start server
 app.listen(PORT, () => {
     logger.info(`Server is running on port ${PORT}`);
+    logger.info(`API URL: ${process.env.API_URL || 'http://localhost:3000'}`);
 });

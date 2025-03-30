@@ -237,7 +237,29 @@ The project uses GitHub Actions for continuous integration and deployment. The w
 
 ## API Documentation
 
-API documentation is available in the Postman collection located in `postman/collections/`. The collection includes examples for all required endpoints:
+The API is documented using OpenAPI (Swagger) specification. You can access the interactive API documentation by visiting:
+
+```
+http://localhost:3000/api-docs
+```
+
+The documentation includes:
+
+- Detailed request/response schemas
+- Authentication requirements
+- Path parameters
+- Query parameters for pagination
+- Response codes and their meanings
+- Examples where appropriate
+
+The API endpoints are organized into the following sections:
+
+- Authentication (`/api/auth/*`)
+- Posts (`/api/posts/*`)
+- Comments (`/api/posts/:postId/comments/*`)
+- Health Check (`/api/health`)
+
+Additionally, API documentation is available in the Postman collection located in `postman/collections/`. The collection includes examples for all required endpoints:
 
 - User registration and authentication
 - Post creation and management

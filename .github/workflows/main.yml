@@ -249,21 +249,10 @@ jobs:
             - name: Configure SSH keys
               run: |
                   mkdir -p ~/.ssh
-                  # Check if we have a stored key
-                  if [ -f "${{ secrets.GCP_SSH_PRIVATE_KEY }}" ]; then
-                    echo "Using stored SSH key"
-                    echo "${{ secrets.GCP_SSH_PRIVATE_KEY }}" > ~/.ssh/google_compute_engine
-                    chmod 600 ~/.ssh/google_compute_engine
-                  else
-                    echo "Generating new SSH key"
-                    ssh-keygen -t rsa -f ~/.ssh/google_compute_engine -N "" -C ${{ github.actor }}
-                    # Store the key for future use
-                    cat ~/.ssh/google_compute_engine.pub
-                  fi
-                  # Only add the key if it's not already present
-                  if ! gcloud compute os-login ssh-keys list | grep -q "$(cat ~/.ssh/google_compute_engine.pub)"; then
-                    gcloud compute os-login ssh-keys add --key-file ~/.ssh/google_compute_engine.pub
-                  fi
+                  echo "${{ secrets.GCP_SSH_PRIVATE_KEY }}" > ~/.ssh/google_compute_engine
+                  chmod 600 ~/.ssh/google_compute_engine
+                  ssh-keygen -y -f ~/.ssh/google_compute_engine > ~/.ssh/google_compute_engine.pub
+                  chmod 644 ~/.ssh/google_compute_engine.pub
 
             - name: Get the instance IP for the next step
               id: get_ip

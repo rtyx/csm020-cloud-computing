@@ -1,11 +1,10 @@
-.PHONY: test clean logs ps down up build test-setup postman
+.PHONY: test clean logs ps down up build test-setup postman dev
 
 # Default target
 all: build
 
 # Build the application
 build:
-	npm run build
 	docker compose build
 
 # Start the application in detached mode
@@ -23,6 +22,18 @@ logs:
 # Show container status
 ps:
 	docker compose ps
+
+dev:
+	@echo "Starting development environment..."
+	@echo "Installing dependencies..."
+	npm install
+	@echo "Building application..."
+	npm run build
+	@echo "Starting Docker containers..."
+	docker compose -f docker-compose.dev.yml down
+	docker compose -f docker-compose.dev.yml build --no-cache
+	docker compose -f docker-compose.dev.yml up -d
+	@echo "Development environment is ready. Use 'make logs' to follow logs"
 
 postman:
 	make clean
@@ -62,6 +73,7 @@ help:
 	@echo "  make build       - Build the application"
 	@echo "  make up          - Start the application"
 	@echo "  make down        - Stop the application"
+	@echo "  make dev         - Start the application in development mode"
 	@echo "  make logs        - Show container logs"
 	@echo "  make ps          - Show container status"
 	@echo "  make clean       - Clean up volumes and containers"

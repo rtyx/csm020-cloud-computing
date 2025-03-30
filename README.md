@@ -248,9 +248,7 @@ The documentation includes:
 - Detailed request/response schemas
 - Authentication requirements
 - Path parameters
-- Query parameters for pagination
 - Response codes and their meanings
-- Examples where appropriate
 
 The API endpoints are organized into the following sections:
 

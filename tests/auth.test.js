@@ -131,10 +131,10 @@ describe('JWT Authentication', () => {
         expect(response.body).toHaveProperty('msg', 'Token has expired');
     });
 
-    it('should reject access with invalid token signature', async () => {
+    it('should reject access with invalid token', async () => {
         // Create a valid token and modify its signature
         const token = await authenticateUser(app, users.testUser);
-        const [header, payload, signature] = token.split('.');
+        const [header, payload] = token.split('.');
         const modifiedToken = `${header}.${payload}.invalid_signature`;
 
         const response = await request(app)

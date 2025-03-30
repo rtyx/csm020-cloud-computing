@@ -9,7 +9,8 @@ export default {
         dir: 'dist',
         format: 'es',
         sourcemap: true,
-        preserveModules: false,
+        preserveModules: true,
+        preserveModulesRoot: 'src',
     },
     external: [
         /node_modules/,
@@ -33,6 +34,7 @@ export default {
         babel({
             babelHelpers: 'bundled',
             exclude: 'node_modules/**',
+            comments: true,
         }),
     ],
 };

@@ -1,4 +1,9 @@
 import swaggerJsdoc from 'swagger-jsdoc';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const options = {
     definition: {
@@ -10,8 +15,11 @@ const options = {
         },
         servers: [
             {
-                url: 'http://localhost:3000',
-                description: 'Development server',
+                url: process.env.API_URL || 'http://localhost:3000',
+                description:
+                    process.env.NODE_ENV === 'production'
+                        ? 'Production server'
+                        : 'Development server',
             },
         ],
         components: {
@@ -29,7 +37,10 @@ const options = {
             },
         ],
     },
-    apis: ['./src/routes/*.js'],
+    apis: [
+        path.join(__dirname, '../../dist/routes/*.js'),
+        path.join(__dirname, '../routes/*.js'),
+    ],
 };
 
 export const swaggerSpec = swaggerJsdoc(options);

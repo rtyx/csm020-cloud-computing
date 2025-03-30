@@ -314,7 +314,7 @@ jobs:
                           -p 80:3000 \
                           -e MONGODB_URI='mongodb://mongodb:27017/miniwall' \
                           -e JWT_SECRET='${{ secrets.PROD_JWT_SECRET }}' \
-                          -e API_URL=\"http://${INSTANCE_IP}\" \
+                          -e API_URL=\"http://${INSTANCE_IP}:80\" \
                           ${IMAGE_TAG}
                       " && break
 

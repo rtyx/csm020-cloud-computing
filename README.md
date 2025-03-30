@@ -102,13 +102,21 @@ This is a coursework project for the Cloud Computing module (CSM020) at the Univ
     npm install
     ```
 
-2. Build the project:
+2. Set up environment variables:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Edit `.env` with your configuration values.
+
+3. Build the project:
 
     ```bash
     npm run build
     ```
 
-3. Start the development server:
+4. Start the development server:
 
     ```bash
     npm run dev
@@ -116,7 +124,7 @@ This is a coursework project for the Cloud Computing module (CSM020) at the Univ
 
     This will start the server with hot-reload enabled.
 
-4. Run tests:
+5. Run tests:
     ```bash
     npm test
     ```

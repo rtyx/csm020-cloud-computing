@@ -53,7 +53,6 @@ describe('JWT Authentication', () => {
         const response = await request(app).post('/api/auth/register').send({
             email: users.existingUser.email,
             password: 'newpassword',
-            displayName: 'New Name',
         });
 
         expect(response.status).toBe(400);
@@ -65,7 +64,6 @@ describe('JWT Authentication', () => {
         const response = await request(app).post('/api/auth/register').send({
             email: 'test@example.com',
             password: '123', // Too short
-            displayName: 'Test User',
         });
 
         expect(response.status).toBe(400);
@@ -79,7 +77,6 @@ describe('JWT Authentication', () => {
     it('should reject registration with missing password', async () => {
         const response = await request(app).post('/api/auth/register').send({
             email: 'test@example.com',
-            displayName: 'Test User',
         });
 
         expect(response.status).toBe(400);
@@ -93,7 +90,6 @@ describe('JWT Authentication', () => {
     it('should reject registration with missing email', async () => {
         const response = await request(app).post('/api/auth/register').send({
             password: 'password123',
-            displayName: 'Test User',
         });
 
         expect(response.status).toBe(400);

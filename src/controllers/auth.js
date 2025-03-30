@@ -25,7 +25,7 @@ export const register = async (req, res) => {
             return res.status(400).json({ errors: errors.array() });
         }
 
-        const { email, password, displayName } = req.body;
+        const { email, password } = req.body;
 
         // Check if user already exists
         let user = await User.findOne({ email });
@@ -47,7 +47,6 @@ export const register = async (req, res) => {
                 user: {
                     id: user.id,
                     email: user.email,
-                    displayName: user.displayName,
                 },
             },
             process.env.JWT_SECRET || 'test-secret',
@@ -94,7 +93,6 @@ export const login = async (req, res) => {
                 user: {
                     id: user.id,
                     email: user.email,
-                    displayName: user.displayName,
                 },
             },
             process.env.JWT_SECRET || 'test-secret',

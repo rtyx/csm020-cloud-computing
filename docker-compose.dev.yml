@@ -1,0 +1,51 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: builder # Use the builder stage for development
+            args:
+                - NODE_ENV=development
+        ports:
+            - '${PORT:-3000}:${PORT:-3000}'
+        environment:
+            - NODE_ENV=development
+            - PORT=${PORT:-3000}
+            - MONGODB_URI=mongodb://mongodb:27017/miniwall
+            - JWT_SECRET=${JWT_SECRET:-dev-secret}
+            - SESSION_SECRET=${SESSION_SECRET:-dev-session-secret}
+        volumes:
+            - ./src:/usr/src/app/src # Mount source code for development
+            - ./dist:/usr/src/app/dist # Mount the dist directory
+            - /usr/src/app/node_modules # Preserve container node_modules
+        command: npm run dev # Use nodemon for hot-reloading
+        depends_on:
+            - mongodb
+        restart: unless-stopped
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'curl',
+                    '-f',
+                    'http://localhost:${PORT:-3000}/api/health',
+                ]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+
+    mongodb:
+        image: mongo:6
+        ports:
+            - '27017:27017'
+        volumes:
+            - mongodb_data:/data/db
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+
+volumes:
+    mongodb_data:

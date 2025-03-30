@@ -1,9 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import passport from 'passport';
+import swaggerUi from 'swagger-ui-express';
 import connectDB from './config/db.js';
 import logger from '../utils/logger.js';
 import { configurePassport } from './config/passport.js';
+import { swaggerSpec } from './config/swagger.js';
 import authRoutes from './routes/auth.js';
 import postsRoutes from './routes/posts.js';
 import healthRoutes from './routes/health.js';
@@ -24,6 +26,9 @@ app.use(express.urlencoded({ extended: true }));
 
 // Passport middleware (without session)
 app.use(passport.initialize());
+
+// Swagger UI
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Routes
 app.use('/api/auth', authRoutes);

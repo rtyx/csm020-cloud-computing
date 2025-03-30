@@ -28,7 +28,9 @@
         "jsonwebtoken": "^9.0.2",
         "mongoose": "^8.13.1",
         "passport": "^0.7.0",
-        "passport-jwt": "^4.0.1"
+        "passport-jwt": "^4.0.1",
+        "swagger-jsdoc": "^6.2.8",
+        "swagger-ui-express": "^5.0.1"
     },
     "devDependencies": {
         "@babel/cli": "^7.27.0",

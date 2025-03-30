@@ -3,7 +3,10 @@ import app from './app.js';
 import connectDB from './config/db.js';
 import logger from '../utils/logger.js';
 
-dotenv.config();
+// Only load .env file in development
+if (process.env.NODE_ENV !== 'production') {
+    dotenv.config();
+}
 
 const PORT = process.env.PORT || 3000;
 

@@ -9,6 +9,10 @@ ENV NODE_ENV=development
 ENV HUSKY=0
 ENV CI=true
 
+# Add build argument for API_URL
+ARG API_URL
+ENV API_URL=${API_URL}
+
 # Copy package files
 COPY package*.json ./
 

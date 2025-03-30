@@ -6,11 +6,25 @@ export default {
                 targets: {
                     node: 'current',
                 },
-                modules: 'auto',
-                useBuiltIns: 'usage',
-                corejs: '3.0.0',
+                modules: false,
             },
         ],
     ],
-    ignore: ['node_modules', 'dist'],
+    env: {
+        test: {
+            presets: [
+                [
+                    '@babel/preset-env',
+                    {
+                        targets: {
+                            node: 'current',
+                        },
+                        modules: 'auto',
+                    },
+                ],
+            ],
+        },
+    },
+    retainLines: true,
+    comments: true,
 };

@@ -2,16 +2,16 @@ import express from 'express';
 import auth from '../middleware/auth.js';
 import {
     createComment,
-    getComments,
-    getComment,
-    updateComment,
     deleteComment,
+    getComment,
+    getComments,
+    updateComment,
 } from '../controllers/comments.js';
 import {
+    handleValidationErrors,
     validateComment,
     validateCommentId,
     validatePostId,
-    handleValidationErrors,
 } from '../middleware/validators/commentValidators.js';
 
 const router = express.Router({ mergeParams: true });

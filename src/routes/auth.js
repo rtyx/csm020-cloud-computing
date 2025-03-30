@@ -1,19 +1,14 @@
 import express from 'express';
-import passport from 'passport';
-import jwt from 'jsonwebtoken';
-import { validationResult } from 'express-validator';
-import logger from '../../utils/logger.js';
 import auth from '../middleware/auth.js';
-import User from '../models/User.js';
 import {
-    registerValidation,
     loginValidation,
+    registerValidation,
 } from '../middleware/validators/authValidators.js';
 import {
     getCurrentUser,
-    register,
-    login,
     handleAuthError,
+    login,
+    register,
 } from '../controllers/auth.js';
 
 const router = express.Router();

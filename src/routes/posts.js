@@ -2,16 +2,16 @@ import express from 'express';
 import auth from '../middleware/auth.js';
 import {
     createPost,
-    getPosts,
-    getPost,
-    updatePost,
     deletePost,
+    getPost,
+    getPosts,
     likePost,
+    updatePost,
 } from '../controllers/posts.js';
 import {
+    handleValidationErrors,
     validatePost,
     validatePostId,
-    handleValidationErrors,
 } from '../middleware/validators/postValidators.js';
 
 const router = express.Router();

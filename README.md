@@ -4,7 +4,7 @@ This is a coursework project for the Cloud Computing module (CSM020) at the Univ
 
 ## Features
 
-- User Authentication using OAuth and JWT
+- User Authentication using JWT
 - CRUD operations for posts and comments
 - Like functionality for posts
 - Post ranking based on likes and chronological order
@@ -35,12 +35,17 @@ This is a coursework project for the Cloud Computing module (CSM020) at the Univ
 
 ## Prerequisites
 
-- Node.js (v18 or higher)
+### The bare minimum
+
 - Docker and Docker Compose
+
+### Ideal for development
+
+- Node.js (v18 or higher)
 - Google Cloud SDK
 - Terraform
-- Make
 - MongoDB
+- Make
 
 ## Getting Started
 
@@ -51,29 +56,51 @@ This is a coursework project for the Cloud Computing module (CSM020) at the Univ
     cd csm020-cloud-computing-jan-2025-rtyx
     ```
 
-2. Install dependencies:
+2. Run the application in Docker:
+
+    ```bash
+    docker compose up -d
+    # OR
+    make up
+    ```
+
+## Development
+
+### Docker Development (recommended)
+
+1. Build and start containers:
+
+    ```bash
+    npm install
+    npm run build
+    docker compose -f docker-compose.dev.yml up
+    # OR
+    make dev
+    ```
+
+2. Run unit tests in Docker:
+
+    ```bash
+    docker-compose -f docker-compose.test.yml up --build
+    # OR
+    make test
+    ```
+
+3. Run integration tests in Docker:
+    ```bash
+    docker-compose -f docker-compose.test.yml up --build
+    npm run test:postman
+    # OR
+    make postman
+    ```
+
+### Running Locally
+
+1. Install dependencies
 
     ```bash
     npm install
     ```
-
-3. Set up environment variables:
-    ```bash
-    cp .env.example .env
-    ```
-    Edit `.env` with your configuration values.
-
-## Development
-
-### Running Locally
-
-1. Start the development server:
-
-    ```bash
-    npm run dev
-    ```
-
-    This will start the server with hot-reload enabled.
 
 2. Build the project:
 
@@ -81,22 +108,17 @@ This is a coursework project for the Cloud Computing module (CSM020) at the Univ
     npm run build
     ```
 
-3. Run tests:
+3. Start the development server:
+
+    ```bash
+    npm run dev
+    ```
+
+    This will start the server with hot-reload enabled.
+
+4. Run tests:
     ```bash
     npm test
-    ```
-
-### Docker Development
-
-1. Build and start containers:
-
-    ```bash
-    docker-compose up --build
-    ```
-
-2. Run tests in Docker:
-    ```bash
-    docker-compose -f docker-compose.test.yml up --build
     ```
 
 ### Make Commands
@@ -112,6 +134,9 @@ make up
 
 # Stop the application
 make down
+
+# Start development environment (installs dependencies, builds app, starts Docker containers)
+make dev
 
 # Show container logs
 make logs
@@ -211,18 +236,6 @@ API documentation is available in the Postman collection located in `postman/col
 - Comment functionality
 - Like functionality
 - Post retrieval with sorting
-
-## Coursework Requirements
-
-This project is part of the Cloud Computing module (CSM020) coursework. It implements all required phases:
-
-- Phase A: Project setup and installation
-- Phase B: Authentication and verification
-- Phase C: RESTful API development
-- Phase D: Testing cases
-- Phase E: GCP deployment
-- Phase F: Technical documentation
-- Phase G: Code quality
 
 ## License
 

@@ -30,17 +30,6 @@ const router = express.Router();
  *     responses:
  *       200:
  *         description: User information retrieved successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                 email:
- *                   type: string
- *                 name:
- *                   type: string
  *       401:
  *         description: Unauthorized - No token provided
  */
@@ -75,13 +64,6 @@ router.get('/current', auth, getCurrentUser);
  *     responses:
  *       201:
  *         description: User registered successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 token:
- *                   type: string
  *       400:
  *         description: Invalid input data
  */
@@ -113,13 +95,6 @@ router.post('/register', registerValidation, register);
  *     responses:
  *       200:
  *         description: Login successful
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 token:
- *                   type: string
  *       401:
  *         description: Invalid credentials
  */

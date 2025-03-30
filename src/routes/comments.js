@@ -47,22 +47,6 @@ const router = express.Router({ mergeParams: true });
  *     responses:
  *       201:
  *         description: Comment created successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                 content:
- *                   type: string
- *                 author:
- *                   type: string
- *                 postId:
- *                   type: string
- *                 createdAt:
- *                   type: string
- *                   format: date-time
  *       400:
  *         description: Invalid input data
  *       401:
@@ -93,49 +77,9 @@ router.post(
  *         schema:
  *           type: string
  *         description: ID of the post
- *       - in: query
- *         name: page
- *         schema:
- *           type: integer
- *           minimum: 1
- *         description: Page number for pagination
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           minimum: 1
- *           maximum: 100
- *         description: Number of comments per page
  *     responses:
  *       200:
  *         description: List of comments
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 comments:
- *                   type: array
- *                   items:
- *                     type: object
- *                     properties:
- *                       id:
- *                         type: string
- *                       content:
- *                         type: string
- *                       author:
- *                         type: string
- *                       postId:
- *                         type: string
- *                       createdAt:
- *                         type: string
- *                         format: date-time
- *                 total:
- *                   type: integer
- *                 page:
- *                   type: integer
- *                 totalPages:
- *                   type: integer
  *       404:
  *         description: Post not found
  */
@@ -164,22 +108,6 @@ router.get('/', validatePostId, handleValidationErrors, getComments);
  *     responses:
  *       200:
  *         description: Comment details
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                 content:
- *                   type: string
- *                 author:
- *                   type: string
- *                 postId:
- *                   type: string
- *                 createdAt:
- *                   type: string
- *                   format: date-time
  *       404:
  *         description: Comment or post not found
  */
@@ -228,22 +156,6 @@ router.get(
  *     responses:
  *       200:
  *         description: Comment updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                 content:
- *                   type: string
- *                 author:
- *                   type: string
- *                 postId:
- *                   type: string
- *                 createdAt:
- *                   type: string
- *                   format: date-time
  *       400:
  *         description: Invalid input data
  *       401:

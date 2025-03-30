@@ -45,26 +45,6 @@ const router = express.Router();
  *     responses:
  *       201:
  *         description: Post created successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                 title:
- *                   type: string
- *                 content:
- *                   type: string
- *                 author:
- *                   type: string
- *                 likes:
- *                   type: array
- *                   items:
- *                     type: string
- *                 createdAt:
- *                   type: string
- *                   format: date-time
  *       400:
  *         description: Invalid input data
  *       401:
@@ -81,54 +61,9 @@ router.post('/', auth, validatePost, handleValidationErrors, createPost);
  *     tags: [Posts]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: page
- *         schema:
- *           type: integer
- *           minimum: 1
- *         description: Page number for pagination
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           minimum: 1
- *           maximum: 100
- *         description: Number of posts per page
  *     responses:
  *       200:
  *         description: List of posts
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 posts:
- *                   type: array
- *                   items:
- *                     type: object
- *                     properties:
- *                       id:
- *                         type: string
- *                       title:
- *                         type: string
- *                       content:
- *                         type: string
- *                       author:
- *                         type: string
- *                       likes:
- *                         type: array
- *                         items:
- *                           type: string
- *                       createdAt:
- *                         type: string
- *                         format: date-time
- *                 total:
- *                   type: integer
- *                 page:
- *                   type: integer
- *                 totalPages:
- *                   type: integer
  *       401:
  *         description: Unauthorized
  */
@@ -153,26 +88,6 @@ router.get('/', auth, getPosts);
  *     responses:
  *       200:
  *         description: Post details
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                 title:
- *                   type: string
- *                 content:
- *                   type: string
- *                 author:
- *                   type: string
- *                 likes:
- *                   type: array
- *                   items:
- *                     type: string
- *                 createdAt:
- *                   type: string
- *                   format: date-time
  *       404:
  *         description: Post not found
  *       401:
@@ -204,38 +119,18 @@ router.get('/:id', auth, validatePostId, handleValidationErrors, getPost);
  *             type: object
  *             required:
  *               - title
- *               - content
+ *               - description
  *             properties:
  *               title:
  *                 type: string
  *                 minLength: 1
  *                 maxLength: 100
- *               content:
+ *               description:
  *                 type: string
  *                 minLength: 1
  *     responses:
  *       200:
  *         description: Post updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                 title:
- *                   type: string
- *                 content:
- *                   type: string
- *                 author:
- *                   type: string
- *                 likes:
- *                   type: array
- *                   items:
- *                     type: string
- *                 createdAt:
- *                   type: string
- *                   format: date-time
  *       400:
  *         description: Invalid input data
  *       401:
@@ -297,15 +192,6 @@ router.delete('/:id', auth, validatePostId, handleValidationErrors, deletePost);
  *     responses:
  *       200:
  *         description: Like status toggled successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 likes:
- *                   type: array
- *                   items:
- *                     type: string
  *       401:
  *         description: Unauthorized
  *       404:

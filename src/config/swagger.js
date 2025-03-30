@@ -1,5 +1,4 @@
 import swaggerJsdoc from 'swagger-jsdoc';
-import path from 'path';
 
 // Ensure API_URL is properly formatted
 const getApiUrl = () => {

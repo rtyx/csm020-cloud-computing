@@ -2,6 +2,8 @@
 
 This is a coursework project for the Cloud Computing module (CSM020) at the University of London. MiniWall is a social media wall API where users can post their thoughts, views, or criticisms for everyone to see while other users can browse and interact by providing comments and likes.
 
+**Live Application**: [View the deployed API documentation](http://35.204.164.242/api-docs)
+
 ## Features
 
 - User Authentication using JWT
@@ -241,6 +243,12 @@ The API is documented using OpenAPI (Swagger) specification. You can access the 
 
 ```
 http://localhost:3000/api-docs
+```
+
+The deployed application's API documentation can be found at:
+
+```
+http://35.204.164.242/api-docs
 ```
 
 The documentation includes:

@@ -1,7 +1,6 @@
 # MiniWall - Cloud Computing Coursework (CSM020)
 
 ![GitHub Actions](https://github.com/University-of-London/csm020-cloud-computing-jan-2025-rtyx/actions/workflows/main.yml/badge.svg)
-![License](https://img.shields.io/github/license/University-of-London/csm020-cloud-computing-jan-2025-rtyx)
 ![Docker](https://img.shields.io/badge/docker-compose-blue)
 ![Terraform](https://img.shields.io/badge/terraform-1.6-purple)
 ![Node.js](https://img.shields.io/badge/node.js-v18-green)

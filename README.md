@@ -1,5 +1,12 @@
 # MiniWall - Cloud Computing Coursework (CSM020)
 
+![GitHub Actions](https://github.com/University-of-London/csm020-cloud-computing-jan-2025-rtyx/actions/workflows/ci.yml/badge.svg)
+![License](https://img.shields.io/github/license/University-of-London/csm020-cloud-computing-jan-2025-rtyx)
+![Docker](https://img.shields.io/badge/docker-compose-blue)
+![Terraform](https://img.shields.io/badge/terraform-1.6-purple)
+![Node.js](https://img.shields.io/badge/node.js-v18-green)
+![MongoDB](https://img.shields.io/badge/MongoDB-6.0-green)
+
 This is a coursework project for the Cloud Computing module (CSM020) at the University of London. MiniWall is a social media wall API where users can post their thoughts, views, or criticisms for everyone to see while other users can browse and interact by providing comments and likes.
 
 **Live Application**: [View the deployed API documentation](http://35.204.164.242/api-docs)
